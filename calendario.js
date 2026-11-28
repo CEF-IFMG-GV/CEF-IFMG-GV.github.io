@@ -6,7 +6,7 @@ const atividade = form.dataset.atividade;
 const selectHorario = form.querySelector("[name=horario]");
 const selectTabuleiro = form.querySelector("[name=tabuleiro]"); // só existe no xadrez
 
-const TODOS_HORARIOS = ["13h-14h", "14h-15h", "15h-16h"];
+const TODOS_HORARIOS = ["12:30h-13:10h", "13:10h-14:00h",];
 
 // Quantas pessoas cabem no MESMO horário: xadrez tem 4 tabuleiros,
 // sinuca e ping-pong têm 1 unidade só.
