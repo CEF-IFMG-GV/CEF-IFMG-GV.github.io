@@ -1,5 +1,6 @@
 import { db } from "./firebase-config.js";
 import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import { escaparHtml } from "./utils.js";
 
 const lista = document.getElementById("noticias-lista-todas");
 const campoBusca = document.getElementById("busca-noticia");
@@ -65,10 +66,10 @@ function renderizar(noticias) {
     card.className = "noticia-card";
     card.innerHTML = `
       <a href="noticia.html?id=${noticia.id}">
-        <img src="${noticia.capa}" alt="${noticia.titulo}">
+        <img src="${escaparHtml(noticia.capa)}" alt="${escaparHtml(noticia.titulo)}">
         <span class="noticia-data">${formatarData(noticia.criadoEm)}</span>
-        <h3>${noticia.titulo}</h3>
-        <p>${noticia.resumo}</p>
+        <h3>${escaparHtml(noticia.titulo)}</h3>
+        <p>${escaparHtml(noticia.resumo)}</p>
       </a>
     `;
     lista.appendChild(card);
