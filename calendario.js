@@ -6,16 +6,25 @@ const atividade = form.dataset.atividade;
 const selectHorario = form.querySelector("[name=horario]");
 const selectTabuleiro = form.querySelector("[name=tabuleiro]"); // só existe no xadrez
 
-const TODOS_HORARIOS = ["12:30h-13:10h", "13:10h-14:00h",];
+const TODOS_HORARIOS = ["13h-14h", "14h-15h", "15h-16h"];
 
 // Quantas pessoas cabem no MESMO horário: xadrez tem 4 tabuleiros,
 // sinuca e ping-pong têm 1 unidade só.
 const CAPACIDADE = atividade === "xadrez" ? 4 : 1;
 
 const FERIADOS = [
+  // 2026
   "01/01/2026", "30/01/2026", "21/04/2026", "01/05/2026", "13/06/2026",
-  "07/09/2026", "12/10/2026", "02/11/2026", "15/11/2026", "20/11/2026", "25/12/2026"
+  "07/09/2026", "12/10/2026", "02/11/2026", "15/11/2026", "20/11/2026", "25/12/2026",
+  // 2027 (Carnaval, Sexta-feira Santa e Corpus Christi incluídos; apague a linha se não quiser bloquear)
+  "01/01/2027", "30/01/2027", "08/02/2027", "09/02/2027", "10/02/2027",
+  "26/03/2027", "21/04/2027", "01/05/2027", "27/05/2027", "13/06/2027",
+  "07/09/2027", "12/10/2027", "02/11/2027", "15/11/2027", "20/11/2027", "25/12/2027"
 ];
+
+// Recesso: o último dia agendável de 2026 é 17/12 e o calendário só reabre em 01/03/2027
+const ULTIMO_DIA_ABERTO = new Date(2026, 11, 17);
+const REABERTURA = new Date(2027, 2, 1);
 
 function paraData(dataTexto) {
   const [dia, mes, ano] = dataTexto.split("/").map(Number);
@@ -117,11 +126,12 @@ function montarCalendario(mesReferencia = new Date()) {
     const passouDoLimite = dataDoDia > limite;
     const ehFeriado = FERIADOS.includes(dataFormatada);
     const ehSegundaAposFeriadoTerca = SEGUNDAS_APOS_FERIADO_TERCA.includes(dataFormatada);
+    const noRecesso = dataDoDia > ULTIMO_DIA_ABERTO && dataDoDia < REABERTURA;
 
     // Só fica "completo" se TODOS os horários bateram a capacidade máxima
     const diaCompleto = TODOS_HORARIOS.every((h) => contarReservas(dataFormatada, h) >= CAPACIDADE);
 
-    if (!ehDiaUtil || jaPassou || passouDoLimite || ehFeriado || ehSegundaAposFeriadoTerca || diaCompleto) {
+    if (!ehDiaUtil || jaPassou || passouDoLimite || ehFeriado || ehSegundaAposFeriadoTerca || noRecesso || diaCompleto) {
       celula.disabled = true;
       celula.classList.add("dia-desabilitado");
     } else {
