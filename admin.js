@@ -1,6 +1,6 @@
 import { db, auth, firebaseConfig } from "./firebase-config.js";
 import {
-  collection, addDoc, getDocs, deleteDoc, doc, updateDoc, getDoc,
+  collection, addDoc, getDocs, deleteDoc, doc, updateDoc, getDoc, setDoc,
   query, orderBy, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
@@ -8,6 +8,8 @@ import {
   signInWithEmailAndPassword, onAuthStateChanged, signOut, getAuth, createUserWithEmailAndPassword,
   setPersistence, browserLocalPersistence, browserSessionPersistence, sendPasswordResetEmail, updateProfile
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+
+import { escaparHtml, limparConteudo } from "./utils.js";
 
 const CLOUDINARY_CLOUD_NAME = "bkwfwviq";
 const CLOUDINARY_UPLOAD_PRESET = "Site-IFMG";
@@ -33,6 +35,9 @@ const menuArea = document.getElementById("menu-area");
 const criarArea = document.getElementById("criar-area");
 const postadasArea = document.getElementById("postadas-area");
 const usuarioArea = document.getElementById("usuario-area");
+const perfilArea = document.getElementById("perfil-area");
+const imagensArea = document.getElementById("imagens-area");
+const todasAsTelas = [menuArea, criarArea, postadasArea, usuarioArea, perfilArea, imagensArea];
 
 const formLogin = document.getElementById("form-login");
 const erroLogin = document.getElementById("erro-login");
@@ -70,7 +75,7 @@ let capaUrlAtual = "";
 
 // --- Navegação entre telas ---
 function mostrarTela(tela) {
-  [menuArea, criarArea, postadasArea, usuarioArea, document.getElementById("perfil-area"), document.getElementById("imagens-area")].forEach((secao) => secao.style.display = "none");
+  todasAsTelas.forEach((secao) => secao.style.display = "none");
   tela.style.display = "block";
 }
 
@@ -112,7 +117,7 @@ onAuthStateChanged(auth, (usuario) => {
     mostrarTela(menuArea);
   } else {
     loginArea.style.display = "flex";
-    [menuArea, criarArea, postadasArea, usuarioArea].forEach((secao) => secao.style.display = "none");
+    todasAsTelas.forEach((secao) => secao.style.display = "none");
   }
 });
 
@@ -397,10 +402,10 @@ async function carregarPostadas() {
     const card = document.createElement("article");
     card.className = "noticia-card";
     card.innerHTML = `
-      <img src="${noticia.capa}" alt="${noticia.titulo}">
+      <img src="${escaparHtml(noticia.capa)}" alt="${escaparHtml(noticia.titulo)}">
       <span class="noticia-data">${formatarData(noticia.criadoEm)}</span>
-      <h3>${noticia.titulo}</h3>
-      <p>${noticia.resumo}</p>
+      <h3>${escaparHtml(noticia.titulo)}</h3>
+      <p>${escaparHtml(noticia.resumo)}</p>
       <div class="card-postada-botoes">
         <button class="btn-editar-postada">Editar</button>
         <button class="btn-excluir-postada">Excluir</button>
@@ -415,7 +420,7 @@ async function carregarPostadas() {
       capaPreview.src = noticia.capa;
       capaPreview.style.display = "block";
       capaStatus.textContent = "";
-      editorConteudo.innerHTML = noticia.conteudo || "";
+      editorConteudo.innerHTML = limparConteudo(noticia.conteudo);
       tituloTelaCriar.textContent = "Editar Notícia";
       btnSalvar.textContent = "Salvar alterações";
       mostrarTela(criarArea);
@@ -490,8 +495,6 @@ formPerfil.addEventListener("submit", async (e) => {
   }
 });
 // --- Imagens do Agendamento ---
-import { setDoc, getDoc as getDocConfig } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
-
 const btnIrImagens = document.getElementById("btn-ir-imagens");
 const btnVoltarImagens = document.getElementById("btn-voltar-imagens");
 const btnSalvarImagens = document.getElementById("btn-salvar-imagens");
@@ -505,7 +508,7 @@ btnIrImagens.addEventListener("click", async () => {
   mostrarTela(document.getElementById("imagens-area"));
 
   const referencia = doc(db, "configuracoes", "imagens-agendamento");
-  const snap = await getDocConfig(referencia);
+  const snap = await getDoc(referencia);
   const dados = snap.exists() ? snap.data() : {};
 
   atividadesImagem.forEach((atividade) => {
