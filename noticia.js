@@ -1,5 +1,6 @@
 import { db } from "./firebase-config.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import { escaparHtml, limparConteudo } from "./utils.js";
 
 const parametros = new URLSearchParams(window.location.search);
 const id = parametros.get("id");
@@ -22,18 +23,18 @@ async function carregarNoticia() {
 
   const noticia = snap.data();
 
-  let infoAutoria = `<p class="info-autoria">Postado em: ${formatarData(noticia.criadoEm)}${noticia.autorCriacao ? " por " + noticia.autorCriacao : ""}</p>`;
+  let infoAutoria = `<p class="info-autoria">Postado em: ${formatarData(noticia.criadoEm)}${noticia.autorCriacao ? " por " + escaparHtml(noticia.autorCriacao) : ""}</p>`;
 
   if (noticia.atualizadoEm) {
-    infoAutoria += `<p class="info-autoria">Atualizado em: ${formatarData(noticia.atualizadoEm)}${noticia.autorAtualizacao ? " por " + noticia.autorAtualizacao : ""}</p>`;
+    infoAutoria += `<p class="info-autoria">Atualizado em: ${formatarData(noticia.atualizadoEm)}${noticia.autorAtualizacao ? " por " + escaparHtml(noticia.autorAtualizacao) : ""}</p>`;
   }
 
   container.innerHTML = `
-    <h2>${noticia.titulo}</h2>
+    <h2>${escaparHtml(noticia.titulo)}</h2>
     ${infoAutoria}
-    <img src="${noticia.capa}" alt="${noticia.titulo}" class="noticia-midia">
-    <p class="resumo-destaque">${noticia.resumo}</p>
-    <div class="conteudo-rico">${noticia.conteudo}</div>
+    <img src="${escaparHtml(noticia.capa)}" alt="${escaparHtml(noticia.titulo)}" class="noticia-midia">
+    <p class="resumo-destaque">${escaparHtml(noticia.resumo)}</p>
+    <div class="conteudo-rico">${limparConteudo(noticia.conteudo)}</div>
   `;
 }
 
