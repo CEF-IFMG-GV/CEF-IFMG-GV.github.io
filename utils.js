@@ -28,3 +28,47 @@ export function limparConteudo(html) {
     ADD_ATTR: ["allowfullscreen", "frameborder", "contenteditable"]
   });
 }
+
+// Transforma endereços soltos no texto (http://, https:// ou www.) em links clicáveis.
+// Use só na hora de EXIBIR a notícia, depois de limparConteudo().
+export function linkificar(html) {
+  const corpo = new DOMParser().parseFromString(html || "", "text/html").body;
+  const regex = /(?:https?:\/\/|www\.)[^\s<]+/gi;
+
+  const caminhante = document.createTreeWalker(corpo, NodeFilter.SHOW_TEXT);
+  const nos = [];
+  while (caminhante.nextNode()) nos.push(caminhante.currentNode);
+
+  nos.forEach((no) => {
+    if (no.parentElement && no.parentElement.closest("a")) return; // já é link
+    const texto = no.nodeValue;
+    regex.lastIndex = 0;
+    if (!regex.test(texto)) return;
+
+    const pedaco = document.createDocumentFragment();
+    let ultimo = 0;
+    regex.lastIndex = 0;
+    let achado;
+    while ((achado = regex.exec(texto)) !== null) {
+      let endereco = achado[0];
+      // pontuação colada no fim ("...site.com.") não faz parte do link
+      const sobra = (endereco.match(/[.,;:!?)\]'"]+$/) || [""])[0];
+      endereco = endereco.slice(0, endereco.length - sobra.length);
+
+      pedaco.appendChild(document.createTextNode(texto.slice(ultimo, achado.index)));
+      const a = document.createElement("a");
+      a.href = endereco.toLowerCase().startsWith("www.") ? "https://" + endereco : endereco;
+      a.textContent = endereco;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      pedaco.appendChild(a);
+
+      ultimo = achado.index + endereco.length;
+      regex.lastIndex = ultimo;
+    }
+    pedaco.appendChild(document.createTextNode(texto.slice(ultimo)));
+    no.replaceWith(pedaco);
+  });
+
+  return corpo.innerHTML;
+}

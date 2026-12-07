@@ -878,3 +878,25 @@ header h1 a:hover {
 }
 .aviso-meus { padding: 8px 40px 20px 40px; color: #666; font-size: 0.9em; }
 #lista-meus-agendamentos { padding: 0 20px 40px 20px; }
+/* Quebra palavras muito longas dentro dos quadros */
+.noticia-card,
+.noticia-card h3,
+.noticia-card p,
+#noticia-conteudo,
+#noticia-conteudo h2,
+.resumo-destaque,
+.conteudo-rico,
+.editor-rico {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Impede que um texto longo estique a coluna da grade */
+.noticia-card {
+  min-width: 0;
+}
+
+.conteudo-rico a {
+  color: #1b3a6b;
+  text-decoration: underline;
+}

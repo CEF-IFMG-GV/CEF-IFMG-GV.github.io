@@ -1,6 +1,6 @@
 import { db } from "./firebase-config.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
-import { escaparHtml, limparConteudo } from "./utils.js";
+import { escaparHtml, limparConteudo, linkificar } from "./utils.js";
 
 const parametros = new URLSearchParams(window.location.search);
 const id = parametros.get("id");
@@ -34,7 +34,7 @@ async function carregarNoticia() {
     ${infoAutoria}
     <img src="${escaparHtml(noticia.capa)}" alt="${escaparHtml(noticia.titulo)}" class="noticia-midia">
     <p class="resumo-destaque">${escaparHtml(noticia.resumo)}</p>
-    <div class="conteudo-rico">${limparConteudo(noticia.conteudo)}</div>
+    <div class="conteudo-rico">${linkificar(limparConteudo(noticia.conteudo))}</div>
   `;
 }
 
