@@ -98,7 +98,13 @@ form.addEventListener("submit", async (e) => {
     };
     if (tabuleiro) dadosAgendamento.tabuleiro = tabuleiro;
 
-    await addDoc(collection(db, "agendamentos"), dadosAgendamento);
+    const ref = await addDoc(collection(db, "agendamentos"), dadosAgendamento);
+try {
+  const chave = "gremio-ifmg:meus-agendamentos";
+  const ids = JSON.parse(localStorage.getItem(chave) || "[]");
+  ids.push(ref.id);
+  localStorage.setItem(chave, JSON.stringify(ids));
+} catch (e) { console.warn("Não salvou no navegador", e); }
 
     // Espera todos os e-mails saírem ANTES de mostrar o pop-up,
     // porque ao clicar em OK a página vai pro início e cancelaria os envios pendentes

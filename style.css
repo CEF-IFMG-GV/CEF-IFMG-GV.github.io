@@ -876,3 +876,5 @@ header h1 a:hover {
   box-shadow: 0 0 14px rgba(255, 255, 255, 0.5);
   color: #ffe9a8;
 }
+.aviso-meus { padding: 8px 40px 20px 40px; color: #666; font-size: 0.9em; }
+#lista-meus-agendamentos { padding: 0 20px 40px 20px; }
