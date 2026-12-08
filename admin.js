@@ -10,6 +10,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
 
 import { escaparHtml, limparConteudo } from "./utils.js";
+import { ehContaAluno } from "./aluno.js";
 
 const CLOUDINARY_CLOUD_NAME = "bkwfwviq";
 const CLOUDINARY_UPLOAD_PRESET = "Site-IFMG";
@@ -37,7 +38,8 @@ const postadasArea = document.getElementById("postadas-area");
 const usuarioArea = document.getElementById("usuario-area");
 const perfilArea = document.getElementById("perfil-area");
 const imagensArea = document.getElementById("imagens-area");
-const todasAsTelas = [menuArea, criarArea, postadasArea, usuarioArea, perfilArea, imagensArea];
+const agendamentosArea = document.getElementById("agendamentos-area");
+const todasAsTelas = [menuArea, criarArea, postadasArea, usuarioArea, perfilArea, imagensArea, agendamentosArea];
 
 const formLogin = document.getElementById("form-login");
 const erroLogin = document.getElementById("erro-login");
@@ -65,6 +67,12 @@ const inputImagemConteudo = document.getElementById("input-imagem-conteudo");
 const inputVideoConteudo = document.getElementById("input-video-conteudo");
 const seletorFonte = document.getElementById("seletor-fonte");
 const btnFormatoElementos = document.querySelectorAll(".btn-formato");
+const seletorBloco = document.getElementById("seletor-bloco");
+const seletorTamanho = document.getElementById("seletor-tamanho");
+const corTexto = document.getElementById("cor-texto");
+const corMarcaTexto = document.getElementById("cor-marca-texto");
+const btnInserirLink = document.getElementById("btn-inserir-link");
+const btnLimparFormato = document.getElementById("btn-limpar-formato");
 
 const listaPostadas = document.getElementById("lista-postadas");
 
@@ -112,7 +120,7 @@ function limparFormulario() {
 
 // --- Login ---
 onAuthStateChanged(auth, (usuario) => {
-  if (usuario) {
+  if (usuario && !ehContaAluno(usuario)) {
     loginArea.style.display = "none";
     mostrarTela(menuArea);
   } else {
@@ -226,6 +234,13 @@ function atualizarEstadoBotoes() {
   const fonteAtual = document.queryCommandValue("fontName").replace(/['"]/g, "");
   const opcaoExistente = Array.from(seletorFonte.options).find((op) => op.value === fonteAtual);
   seletorFonte.value = opcaoExistente ? fonteAtual : "";
+
+  const bloco = (document.queryCommandValue("formatBlock") || "").toLowerCase();
+  seletorBloco.value = (bloco === "h2" || bloco === "h3") ? bloco : "p";
+
+  const tamanhoAtual = document.queryCommandValue("fontSize");
+  const opcaoTamanho = Array.from(seletorTamanho.options).find((op) => op.value === tamanhoAtual);
+  seletorTamanho.value = opcaoTamanho ? tamanhoAtual : "";
 }
 
 function aoMexerNoEditor() {
@@ -352,6 +367,70 @@ seletorFonte.addEventListener("change", (e) => {
   document.execCommand("fontName", false, fonte);
   salvarSelecao();
   atualizarEstadoBotoes();
+});
+
+// --- Mais opções de edição: título, tamanho, cores, link e limpar formatação ---
+function aplicarComandoNoEditor(comando, valor) {
+  editorConteudo.focus();
+  if (ultimaSelecaoRange) {
+    const selecao = window.getSelection();
+    selecao.removeAllRanges();
+    selecao.addRange(ultimaSelecaoRange);
+  }
+  document.execCommand(comando, false, valor);
+  salvarSelecao();
+  atualizarEstadoBotoes();
+}
+
+[seletorBloco, seletorTamanho, corTexto, corMarcaTexto].forEach((campo) => {
+  campo.addEventListener("mousedown", () => salvarSelecao());
+});
+
+seletorBloco.addEventListener("change", (e) => {
+  aplicarComandoNoEditor("formatBlock", "<" + e.target.value + ">");
+});
+
+seletorTamanho.addEventListener("change", (e) => {
+  if (!e.target.value) return;
+  aplicarComandoNoEditor("fontSize", e.target.value);
+});
+
+corTexto.addEventListener("change", (e) => aplicarComandoNoEditor("foreColor", e.target.value));
+corMarcaTexto.addEventListener("change", (e) => aplicarComandoNoEditor("hiliteColor", e.target.value));
+
+btnLimparFormato.addEventListener("mousedown", (e) => {
+  e.preventDefault();
+  document.execCommand("removeFormat", false, null);
+  document.execCommand("unlink", false, null);
+  atualizarEstadoBotoes();
+});
+
+btnInserirLink.addEventListener("mousedown", (e) => {
+  e.preventDefault();
+  salvarSelecao();
+});
+
+btnInserirLink.addEventListener("click", () => {
+  let endereco = prompt("Cole o endereço do link (ex.: https://site.com):");
+  if (!endereco) return;
+  endereco = endereco.trim();
+  if (!/^https?:\/\//i.test(endereco)) endereco = "https://" + endereco;
+
+  try {
+    new URL(endereco);
+  } catch (erro) {
+    mostrarPopupAdmin("Esse endereço não parece válido.");
+    return;
+  }
+
+  if (ultimaSelecaoRange && !ultimaSelecaoRange.collapsed) {
+    aplicarComandoNoEditor("createLink", endereco);
+  } else {
+    const link = document.createElement("a");
+    link.href = endereco;
+    link.textContent = endereco;
+    inserirNoEditor(link);
+  }
 });
 
 // --- Publicar ou editar notícia (com autor e data de atualização) ---
@@ -548,3 +627,104 @@ btnSalvarImagens.addEventListener("click", async () => {
   await setDoc(referencia, urlsImagensAtuais, { merge: true });
   imagensStatus.textContent = "Imagens salvas com sucesso!";
 });
+
+// --- Agendamentos (visão do admin) ---
+const btnIrAgendamentos = document.getElementById("btn-ir-agendamentos");
+const btnVoltarAgendamentos = document.getElementById("btn-voltar-agendamentos");
+const listaAgendamentos = document.getElementById("lista-agendamentos");
+const filtroAtividadeAdmin = document.getElementById("filtro-atividade-admin");
+const mostrarPassados = document.getElementById("mostrar-passados");
+
+const NOMES_ATIVIDADES = { sinuca: "Mesa de Sinuca", xadrez: "Tabuleiro de Xadrez", pingpong: "Tênis de Mesa" };
+let todosAgendamentos = [];
+
+function dataDoTexto(dia) {
+  const [d, m, a] = dia.split("/").map(Number);
+  return new Date(a, m - 1, d);
+}
+
+async function carregarAgendamentos() {
+  listaAgendamentos.innerHTML = "Carregando...";
+  try {
+    const resultado = await getDocs(collection(db, "agendamentos"));
+    todosAgendamentos = [];
+    resultado.forEach((docSnap) => todosAgendamentos.push({ id: docSnap.id, ...docSnap.data() }));
+    mostrarAgendamentos();
+  } catch (erro) {
+    listaAgendamentos.textContent = "Erro ao carregar: " + erro.message;
+  }
+}
+
+function mostrarAgendamentos() {
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+
+  const filtrados = todosAgendamentos.filter((ag) => {
+    if (!ag.dia) return false;
+    if (filtroAtividadeAdmin.value && ag.atividade !== filtroAtividadeAdmin.value) return false;
+    return mostrarPassados.checked || dataDoTexto(ag.dia) >= hoje;
+  });
+
+  if (filtrados.length === 0) {
+    listaAgendamentos.innerHTML = "<p>Nenhum agendamento encontrado.</p>";
+    return;
+  }
+
+  const porDia = {};
+  filtrados.forEach((ag) => {
+    if (!porDia[ag.dia]) porDia[ag.dia] = [];
+    porDia[ag.dia].push(ag);
+  });
+
+  const dias = Object.keys(porDia).sort((a, b) => dataDoTexto(a) - dataDoTexto(b));
+
+  listaAgendamentos.innerHTML = "";
+  dias.forEach((dia) => {
+    const grupo = document.createElement("div");
+    grupo.className = "dia-grupo";
+
+    const cabecalho = document.createElement("h3");
+    cabecalho.textContent = dataDoTexto(dia).toLocaleDateString("pt-BR", {
+      weekday: "long", day: "2-digit", month: "long", year: "numeric"
+    });
+    grupo.appendChild(cabecalho);
+
+    porDia[dia]
+      .sort((a, b) => (a.horario || "").localeCompare(b.horario || "") || (a.atividade || "").localeCompare(b.atividade || ""))
+      .forEach((ag) => {
+        const linha = document.createElement("div");
+        linha.className = "agendamento-linha";
+        linha.innerHTML = `
+          <div class="agendamento-info">
+            <strong>${escaparHtml(NOMES_ATIVIDADES[ag.atividade] || ag.atividade)}</strong>
+            · ${escaparHtml(ag.horario)}${ag.tabuleiro ? " · Tabuleiro " + escaparHtml(ag.tabuleiro) : ""}<br>
+            <span>${escaparHtml(ag.nome)} · RA ${escaparHtml(ag.ra)} · ${escaparHtml(ag.ano)}º ano · ${escaparHtml(ag.curso)}</span>
+          </div>
+          <button type="button" class="btn-excluir-agendamento">Excluir</button>
+        `;
+
+        linha.querySelector(".btn-excluir-agendamento").addEventListener("click", async () => {
+          if (!confirm("Excluir o agendamento de " + ag.nome + "?")) return;
+          try {
+            await deleteDoc(doc(db, "agendamentos", ag.id));
+            todosAgendamentos = todosAgendamentos.filter((outro) => outro.id !== ag.id);
+            mostrarAgendamentos();
+          } catch (erro) {
+            mostrarPopupAdmin("Não foi possível excluir: " + erro.message);
+          }
+        });
+
+        grupo.appendChild(linha);
+      });
+
+    listaAgendamentos.appendChild(grupo);
+  });
+}
+
+btnIrAgendamentos.addEventListener("click", () => {
+  mostrarTela(agendamentosArea);
+  carregarAgendamentos();
+});
+btnVoltarAgendamentos.addEventListener("click", () => mostrarTela(menuArea));
+filtroAtividadeAdmin.addEventListener("change", mostrarAgendamentos);
+mostrarPassados.addEventListener("change", mostrarAgendamentos);

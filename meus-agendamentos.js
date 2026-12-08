@@ -1,54 +1,36 @@
-import { db } from "./firebase-config.js";
-import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import { db, auth } from "./firebase-config.js";
+import { collection, query, where, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { escaparHtml } from "./utils.js";
+import { ehContaAluno } from "./aluno.js";
 
-const CHAVE = "gremio-ifmg:meus-agendamentos";
 const lista = document.getElementById("lista-meus-agendamentos");
-
 const NOMES = { sinuca: "Mesa de Sinuca", xadrez: "Tabuleiro de Xadrez", pingpong: "Tênis de Mesa" };
 
-function lerIds() {
-  try {
-    const ids = JSON.parse(localStorage.getItem(CHAVE) || "[]");
-    return Array.isArray(ids) ? ids : [];
-  } catch (erro) {
-    return [];
-  }
-}
-
-function salvarIds(ids) {
-  try {
-    localStorage.setItem(CHAVE, JSON.stringify(ids));
-  } catch (erro) {
-    console.warn("Não foi possível salvar no navegador", erro);
-  }
-}
-
 async function carregar() {
-  const ids = lerIds();
-  if (ids.length === 0) {
-    lista.innerHTML = "<p>Você ainda não tem agendamentos neste aparelho.</p>";
+  await auth.authStateReady();
+  const usuario = auth.currentUser;
+  if (!ehContaAluno(usuario)) return; // o guarda-aluno.js leva para a tela de login
+
+  let resultado;
+  try {
+    resultado = await getDocs(query(collection(db, "agendamentos"), where("uid", "==", usuario.uid)));
+  } catch (erro) {
+    lista.textContent = "Não foi possível carregar seus agendamentos: " + erro.message;
     return;
   }
 
   const agora = new Date();
-  const resultados = await Promise.all(ids.map(async (id) => {
-    try {
-      const snap = await getDoc(doc(db, "agendamentos", id));
-      return snap.exists() ? { id, ...snap.data() } : null;
-    } catch (erro) {
-      return { id, erroLeitura: true };
-    }
-  }));
+  const futuros = [];
+  resultado.forEach((docSnap) => {
+    const dados = docSnap.data();
+    if (dados.expiraEm && dados.expiraEm.toDate() > agora) futuros.push({ id: docSnap.id, ...dados });
+  });
+  futuros.sort((a, b) => a.expiraEm.toDate() - b.expiraEm.toDate());
 
-  // Mantém no navegador só o que ainda existe e não passou (e o que não deu pra ler agora)
-  const validos = resultados.filter((r) => r && (r.erroLeitura || r.expiraEm.toDate() > agora));
-  salvarIds(validos.map((r) => r.id));
+  renderizar(futuros);
+}
 
-  const futuros = validos
-    .filter((r) => !r.erroLeitura)
-    .sort((a, b) => a.expiraEm.toDate() - b.expiraEm.toDate());
-
+function renderizar(futuros) {
   if (futuros.length === 0) {
     lista.innerHTML = "<p>Você não tem agendamentos futuros.</p>";
     return;
@@ -63,8 +45,22 @@ async function carregar() {
       <p><strong>Dia:</strong> ${escaparHtml(ag.dia)}</p>
       <p><strong>Horário:</strong> ${escaparHtml(ag.horario)}</p>
       ${ag.tabuleiro ? `<p><strong>Tabuleiro:</strong> ${escaparHtml(ag.tabuleiro)}</p>` : ""}
-      <p><strong>Em nome de:</strong> ${escaparHtml(ag.nome)}</p>
+      <button type="button" class="btn-cancelar-agendamento">Cancelar agendamento</button>
     `;
+
+    card.querySelector(".btn-cancelar-agendamento").addEventListener("click", async (e) => {
+      if (!confirm("Cancelar esse agendamento?")) return;
+      e.target.disabled = true;
+      try {
+        await deleteDoc(doc(db, "agendamentos", ag.id));
+        card.remove();
+        if (!lista.children.length) lista.innerHTML = "<p>Você não tem agendamentos futuros.</p>";
+      } catch (erro) {
+        e.target.disabled = false;
+        alert("Não foi possível cancelar: " + erro.message);
+      }
+    });
+
     lista.appendChild(card);
   });
 }

@@ -900,3 +900,30 @@ header h1 a:hover {
   color: #1b3a6b;
   text-decoration: underline;
 }
+/* Editor de notícias */
+.editor-cor { display: flex; align-items: center; gap: 6px; background: #1b3a6b; color: white; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 0.9em; font-weight: 600; }
+#form-noticia .editor-cor input[type="color"] { width: 28px; height: 24px; padding: 0; border: none; background: none; cursor: pointer; }
+.editor-botoes select { padding: 6px; border-radius: 6px; border: 1px solid #ccc; }
+.editor-rico h2, .conteudo-rico h2 { margin: 16px 0 8px; }
+.editor-rico h3, .conteudo-rico h3 { margin: 12px 0 6px; }
+.editor-rico p, .conteudo-rico p { margin: 8px 0; }
+.editor-rico ul, .editor-rico ol, .conteudo-rico ul, .conteudo-rico ol { padding-left: 28px; margin: 8px 0; }
+.editor-rico a { color: #1b3a6b; text-decoration: underline; }
+
+/* Aba de agendamentos no admin */
+#agendamentos-area { max-width: 700px; margin: 40px auto; background: white; border-radius: 12px; padding: 24px; }
+.filtros-agendamentos { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0 20px; font-size: 0.9em; }
+.filtros-agendamentos select { padding: 8px 12px; border-radius: 8px; border: none; background: #eef1f6; color: #1b3a6b; font-family: inherit; font-weight: 600; }
+.dia-grupo { margin-bottom: 24px; }
+.dia-grupo h3 { color: #1b3a6b; font-size: 1em; text-transform: capitalize; border-bottom: 2px solid #eef1f6; padding-bottom: 6px; margin-bottom: 8px; }
+.agendamento-linha { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+.agendamento-info span { color: #666; font-size: 0.85em; }
+.btn-excluir-agendamento { background: #b23b3b; color: white; border: none; border-radius: 6px; padding: 6px 14px; cursor: pointer; font-weight: 600; }
+.texto-ajuda { color: #666; font-size: 0.9em; margin-bottom: 16px; }
+.login-caixa select { background: #f2f2f2; border: none; border-radius: 24px; padding: 14px 20px; font-family: inherit; font-size: 0.95em; }
+.btn-login-aluno { background: #1b3a6b; color: white; border: none; border-radius: 24px; padding: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.btn-login-aluno:disabled { opacity: 0.6; cursor: wait; }
+.alternar-login { margin-top: 16px; font-size: 0.9em; }
+.alternar-login button { background: none; border: none; color: #1b3a6b; font-weight: 600; cursor: pointer; text-decoration: underline; font-family: inherit; }
+.barra-aluno { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: white; border-radius: 12px; padding: 10px 16px; margin: 16px auto; max-width: 420px; font-size: 0.9em; }
+.item-agendamento .btn-cancelar-agendamento { background: #b23b3b; margin-top: 8px; }

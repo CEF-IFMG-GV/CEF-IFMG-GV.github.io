@@ -35,6 +35,12 @@ export function linkificar(html) {
   const corpo = new DOMParser().parseFromString(html || "", "text/html").body;
   const regex = /(?:https?:\/\/|www\.)[^\s<]+/gi;
 
+  // links criados no editor também abrem em outra aba
+  corpo.querySelectorAll("a[href]").forEach((a) => {
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+  });
+
   const caminhante = document.createTreeWalker(corpo, NodeFilter.SHOW_TEXT);
   const nos = [];
   while (caminhante.nextNode()) nos.push(caminhante.currentNode);

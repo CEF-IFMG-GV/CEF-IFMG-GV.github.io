@@ -1,4 +1,4 @@
-import { db } from "./firebase-config.js";
+import { db, auth } from "./firebase-config.js";
 import { collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 
 const form = document.querySelector("form[data-atividade]");
@@ -204,6 +204,4 @@ if (selectTabuleiro) {
   });
 }
 
-carregarReservas().then(() => {
-  montarCalendario();
-});
+auth.authStateReady().then(carregarReservas).then(() => montarCalendario());

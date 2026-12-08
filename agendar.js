@@ -1,4 +1,4 @@
-import { db } from "./firebase-config.js";
+import { db, auth } from "./firebase-config.js";
 import {
   collection, addDoc, getDocs, query, where, serverTimestamp, Timestamp
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
@@ -93,13 +93,13 @@ form.addEventListener("submit", async (e) => {
 
     const dadosAgendamento = {
       nome, ra, ano, curso, dia, horario, atividade,
+      uid: auth.currentUser.uid,        // NOVA
       criadoEm: serverTimestamp(),
       expiraEm: Timestamp.fromDate(calcularExpiraEm(dia, horario))
     };
     if (tabuleiro) dadosAgendamento.tabuleiro = tabuleiro;
 
-    const ref = await addDoc(collection(db, "agendamentos"), dadosAgendamento);
-try {
+    await addDoc(collection(db, "agendamentos"), dadosAgendamento); {
   const chave = "gremio-ifmg:meus-agendamentos";
   const ids = JSON.parse(localStorage.getItem(chave) || "[]");
   ids.push(ref.id);

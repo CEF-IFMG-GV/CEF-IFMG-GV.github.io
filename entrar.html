@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar — Espaço IFMG</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1><a href="index.html">Chapa dos Estudantes Federais - CEF</a></h1>
+    <nav>
+      <a href="index.html">Início</a>
+      <a href="agendamento.html">Agendamento</a>
+      <a href="blog.html">Notícias</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="tela-login">
+      <div class="login-caixa">
+        <h2 id="titulo-entrar">Entrar</h2>
+        <p class="texto-ajuda">Para agendar um horário, entre com o seu RA.</p>
+
+        <form id="form-entrar">
+          <input type="text" id="entrar-ra" placeholder="RA" autocomplete="username" required>
+          <input type="password" id="entrar-senha" placeholder="Senha" autocomplete="current-password" required>
+          <button type="submit" class="btn-login-aluno">Entrar</button>
+        </form>
+
+        <form id="form-cadastro" style="display:none;">
+          <input type="text" id="cad-nome" placeholder="Nome (aparece nos agendamentos)" autocomplete="name" required>
+          <input type="text" id="cad-ra" placeholder="RA" autocomplete="username" required>
+          <select id="cad-ano">
+            <option value="1">1º ano</option>
+            <option value="2">2º ano</option>
+            <option value="3">3º ano</option>
+          </select>
+          <select id="cad-curso">
+            <option value="TMA">TMA</option>
+            <option value="TED">TED</option>
+            <option value="TST">TST</option>
+          </select>
+          <input type="password" id="cad-senha" placeholder="Senha (mínimo 6 caracteres)" autocomplete="new-password" required>
+          <input type="password" id="cad-senha2" placeholder="Repita a senha" autocomplete="new-password" required>
+          <button type="submit" class="btn-login-aluno">Criar conta</button>
+        </form>
+
+        <p id="erro-entrar" class="erro"></p>
+        <p class="alternar-login">
+          <span id="texto-alternar">Ainda não tem conta?</span>
+          <button type="button" id="btn-alternar">Criar conta</button>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>IFMG Campus Governador Valadares</p>
+  </footer>
+
+  <script type="module" src="entrar.js"></script>
+</body>
+</html>

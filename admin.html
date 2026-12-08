@@ -71,6 +71,10 @@
     <span class="menu-card-icone">🖼️</span>
     <span>Imagens do Agendamento</span>
   </button>
+  <button type="button" id="btn-ir-agendamentos" class="menu-card">
+    <span class="menu-card-icone">📅</span>
+    <span>Agendamentos</span>
+  </button>
 </div>
     </section>
 
@@ -101,9 +105,18 @@
         <div class="bloco-form">
           <h3>Conteúdo</h3>
           <div class="editor-botoes">
-            <button type="button" class="btn-formato" data-comando="bold"><b>N</b></button>
-            <button type="button" class="btn-formato" data-comando="italic"><i>I</i></button>
-            <button type="button" class="btn-formato" data-comando="underline"><u>S</u></button>
+            <select id="seletor-bloco">
+              <option value="p">Parágrafo</option>
+              <option value="h2">Título</option>
+              <option value="h3">Subtítulo</option>
+            </select>
+            <select id="seletor-tamanho">
+              <option value="">Tamanho...</option>
+              <option value="2">Pequeno</option>
+              <option value="3">Normal</option>
+              <option value="5">Grande</option>
+              <option value="6">Muito grande</option>
+            </select>
             <select id="seletor-fonte">
               <option value="">Fonte...</option>
               <option value="Poppins">Poppins</option>
@@ -111,6 +124,19 @@
               <option value="Courier New">Courier New</option>
               <option value="Comic Sans MS">Comic Sans MS</option>
             </select>
+            <button type="button" class="btn-formato" data-comando="bold"><b>N</b></button>
+            <button type="button" class="btn-formato" data-comando="italic"><i>I</i></button>
+            <button type="button" class="btn-formato" data-comando="underline"><u>S</u></button>
+            <label class="editor-cor" title="Cor do texto">A <input type="color" id="cor-texto" value="#1b3a6b"></label>
+            <label class="editor-cor" title="Marca-texto">🖍️ <input type="color" id="cor-marca-texto" value="#ffe9a8"></label>
+            <button type="button" class="btn-formato" data-comando="insertUnorderedList">• Lista</button>
+            <button type="button" class="btn-formato" data-comando="insertOrderedList">1. Lista</button>
+            <button type="button" class="btn-formato" data-comando="justifyLeft">Esq.</button>
+            <button type="button" class="btn-formato" data-comando="justifyCenter">Centro</button>
+            <button type="button" class="btn-formato" data-comando="justifyRight">Dir.</button>
+            <button type="button" class="btn-formato" data-comando="justifyFull">Justif.</button>
+            <button type="button" id="btn-inserir-link">🔗 Link</button>
+            <button type="button" id="btn-limpar-formato">Limpar</button>
             <button type="button" id="btn-inserir-imagem">🖼️ Imagem</button>
             <button type="button" id="btn-inserir-video">🎬 Vídeo</button>
           </div>
@@ -180,6 +206,20 @@
   <button type="button" id="btn-salvar-imagens">Salvar imagens</button>
   <p id="imagens-status" class="status-upload"></p>
 </section>
+    <section id="agendamentos-area" style="display:none;">
+      <button type="button" id="btn-voltar-agendamentos" class="botao-voltar-painel">&larr; Voltar ao menu</button>
+      <h2>Agendamentos</h2>
+      <div class="filtros-agendamentos">
+        <select id="filtro-atividade-admin">
+          <option value="">Todas as atividades</option>
+          <option value="sinuca">Mesa de Sinuca</option>
+          <option value="xadrez">Tabuleiro de Xadrez</option>
+          <option value="pingpong">Tênis de Mesa</option>
+        </select>
+        <label><input type="checkbox" id="mostrar-passados"> Mostrar também dias anteriores</label>
+      </div>
+      <div id="lista-agendamentos">Carregando...</div>
+    </section>
   </main>
 
   <footer>
