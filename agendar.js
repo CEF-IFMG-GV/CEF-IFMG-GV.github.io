@@ -120,8 +120,7 @@ form.addEventListener("submit", async (e) => {
     document.querySelectorAll(".dia-selecionado").forEach(function (el) {
       el.classList.remove("dia-selecionado");
     });
+    } catch (erro) {
+    console.error(erro);
+    mostrarPopup("Não foi possível agendar: " + (erro.code || erro.message), false);
   } finally {
-    botaoEnviar.disabled = false;
-    botaoEnviar.textContent = textoOriginal;
-  }
-});
