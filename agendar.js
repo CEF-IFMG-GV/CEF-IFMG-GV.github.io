@@ -29,10 +29,14 @@ const atividade = form.dataset.atividade;
 const campoTabuleiro = form.querySelector("[name=tabuleiro]");
 const botaoEnviar = form.querySelector("button[type=submit]");
 
+// Aceita horários como "12:30h-13:10h" ou "13h-14h": o fim do horário vira o momento de expirar
 function calcularExpiraEm(diaTexto, horarioTexto) {
   const [dia, mes, ano] = diaTexto.split("/").map(Number);
-  const horaFim = parseInt(horarioTexto.split("-")[1], 10);
-  return new Date(ano, mes - 1, dia, horaFim, 0, 0);
+  const fim = horarioTexto.split("-")[1] || "";
+  const partes = fim.match(/(\d{1,2})(?::(\d{2}))?/);
+  const hora = partes ? parseInt(partes[1], 10) : 0;
+  const minuto = partes && partes[2] ? parseInt(partes[2], 10) : 0;
+  return new Date(ano, mes - 1, dia, hora, minuto, 0);
 }
 
 function esperar(ms) {
@@ -99,12 +103,7 @@ form.addEventListener("submit", async (e) => {
     };
     if (tabuleiro) dadosAgendamento.tabuleiro = tabuleiro;
 
-    await addDoc(collection(db, "agendamentos"), dadosAgendamento); {
-  const chave = "gremio-ifmg:meus-agendamentos";
-  const ids = JSON.parse(localStorage.getItem(chave) || "[]");
-  ids.push(ref.id);
-  localStorage.setItem(chave, JSON.stringify(ids));
-} catch (e) { console.warn("Não salvou no navegador", e); }
+    await addDoc(collection(db, "agendamentos"), dadosAgendamento);
 
     // Espera todos os e-mails saírem ANTES de mostrar o pop-up,
     // porque ao clicar em OK a página vai pro início e cancelaria os envios pendentes
@@ -120,7 +119,11 @@ form.addEventListener("submit", async (e) => {
     document.querySelectorAll(".dia-selecionado").forEach(function (el) {
       el.classList.remove("dia-selecionado");
     });
-    } catch (erro) {
+  } catch (erro) {
     console.error(erro);
     mostrarPopup("Não foi possível agendar: " + (erro.code || erro.message), false);
   } finally {
+    botaoEnviar.disabled = false;
+    botaoEnviar.textContent = textoOriginal;
+  }
+});
