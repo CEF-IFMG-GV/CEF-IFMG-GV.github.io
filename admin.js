@@ -9,7 +9,7 @@ import {
   setPersistence, browserLocalPersistence, browserSessionPersistence, sendPasswordResetEmail, updateProfile
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
 
-import { escaparHtml, limparConteudo } from "./utils.js";
+import { escaparHtml, limparConteudo, idDoYoutube, criarPlayerYoutube, ehQuebraOuBloco } from "./utils.js";
 import { ehContaAluno } from "./aluno.js";
 
 const CLOUDINARY_CLOUD_NAME = "bkwfwviq";
@@ -754,6 +754,14 @@ function linkificarAntesDoCursor(exigirEspaco) {
 
   const inicio = achado.index + achado[1].length;
   const url = limparFimDaUrl(achado[2]);
+
+  // Link do YouTube sozinho na linha vira player
+  const idVideo = idDoYoutube(url);
+  if (idVideo && no.nodeValue.trim() === url && ehSozinhoNaLinha(no)) {
+    trocarPorPlayer(no, idVideo, true);
+    return;
+  }
+
   let resto = no.nodeValue.slice(inicio + url.length);
   let novaPosicao = posicao - (inicio + url.length);
 
@@ -786,6 +794,13 @@ function linkificarEditorExceto(noIgnorado) {
     if (no.parentElement.closest("a") || no.parentElement.closest(".video-inserido")) return;
 
     const texto = no.nodeValue;
+
+    const textoLimpo = texto.trim();
+    if (/^(?:https?:\/\/|www\.)\S+$/i.test(textoLimpo) && idDoYoutube(textoLimpo) && ehSozinhoNaLinha(no)) {
+      trocarPorPlayer(no, idDoYoutube(textoLimpo), false);
+      return;
+    }
+
     const regex = /(^|\s)((?:https?:\/\/|www\.)\S+)/gi;
     const fragmento = document.createDocumentFragment();
     let ultimo = 0;
@@ -817,3 +832,27 @@ editorConteudo.addEventListener("input", (e) => {
     linkificarEditorExceto(window.getSelection().anchorNode);
   }
 });
+
+// --- Player do YouTube no editor ---
+function ehSozinhoNaLinha(no) {
+  const pai = no.parentNode;
+  if (pai === editorConteudo) {
+    return ehQuebraOuBloco(no.previousSibling) && ehQuebraOuBloco(no.nextSibling);
+  }
+  const outros = Array.from(pai.childNodes).filter((n) => n !== no && n.nodeName !== "BR");
+  return /^(DIV|P)$/.test(pai.nodeName) && outros.length === 0;
+}
+
+function trocarPorPlayer(no, id, comNovaLinha) {
+  const player = criarPlayerYoutube(id);
+  const alvo = no.parentNode === editorConteudo ? no : no.parentNode;
+
+  if (comNovaLinha) {
+    const novaLinha = document.createElement("div");
+    novaLinha.appendChild(document.createElement("br"));
+    alvo.replaceWith(player, novaLinha);
+    window.getSelection().collapse(novaLinha, 0);
+  } else {
+    alvo.replaceWith(player);
+  }
+}

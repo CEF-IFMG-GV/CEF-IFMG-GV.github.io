@@ -35,6 +35,8 @@ export function linkificar(html) {
   const corpo = new DOMParser().parseFromString(html || "", "text/html").body;
   const regex = /(?:https?:\/\/|www\.)[^\s<]+/gi;
 
+  trocarYoutubeSolitario(corpo);
+
   // links criados no editor também abrem em outra aba
   corpo.querySelectorAll("a[href]").forEach((a) => {
     a.target = "_blank";
@@ -77,4 +79,79 @@ export function linkificar(html) {
   });
 
   return corpo.innerHTML;
+}
+
+// ---------- YouTube: link sozinho na linha vira player ----------
+export function idDoYoutube(endereco) {
+  try {
+    const url = new URL(/^www\./i.test(endereco) ? "https://" + endereco : endereco);
+    const host = url.hostname.replace(/^(www|m)\./, "");
+    let id = null;
+    if (host === "youtu.be") {
+      id = url.pathname.slice(1).split("/")[0];
+    } else if (host === "youtube.com") {
+      if (url.pathname === "/watch") {
+        id = url.searchParams.get("v");
+      } else {
+        const achado = url.pathname.match(/^\/(?:shorts|embed|live)\/([^/?]+)/);
+        if (achado) id = achado[1];
+      }
+    }
+    return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+  } catch (erro) {
+    return null;
+  }
+}
+
+export function criarPlayerYoutube(id) {
+  const caixa = document.createElement("div");
+  caixa.className = "video-inserido";
+  caixa.contentEditable = "false";
+  const quadro = document.createElement("iframe");
+  quadro.src = "https://www.youtube.com/embed/" + id;
+  quadro.setAttribute("width", "100%");
+  quadro.setAttribute("height", "315");
+  quadro.setAttribute("frameborder", "0");
+  quadro.setAttribute("allowfullscreen", "");
+  caixa.appendChild(quadro);
+  return caixa;
+}
+
+export function ehQuebraOuBloco(no) {
+  return !no || no.nodeName === "BR" || /^(DIV|P|H2|H3|UL|OL|LI|BLOCKQUOTE)$/.test(no.nodeName);
+}
+
+// Na hora de exibir: link do YouTube sozinho numa linha vira player (vale também para notícias antigas)
+function trocarYoutubeSolitario(corpo) {
+  const regexUrl = /^(?:https?:\/\/|www\.)\S+$/i;
+  const candidatos = [];
+
+  corpo.querySelectorAll("a[href]").forEach((a) => {
+    if (regexUrl.test(a.textContent.trim())) candidatos.push({ no: a, endereco: a.getAttribute("href") });
+  });
+  const caminhante = document.createTreeWalker(corpo, NodeFilter.SHOW_TEXT);
+  while (caminhante.nextNode()) {
+    const no = caminhante.currentNode;
+    const texto = no.nodeValue.trim();
+    if (regexUrl.test(texto) && !(no.parentElement && no.parentElement.closest("a"))) {
+      candidatos.push({ no, endereco: texto });
+    }
+  }
+
+  candidatos.forEach(({ no, endereco }) => {
+    const id = idDoYoutube(endereco);
+    if (!id || !no.isConnected) return;
+
+    const pai = no.parentNode;
+    let alvo;
+    if (pai === corpo) {
+      if (!ehQuebraOuBloco(no.previousSibling) || !ehQuebraOuBloco(no.nextSibling)) return;
+      alvo = no;
+    } else {
+      const outros = Array.from(pai.childNodes).filter((n) => n !== no && n.nodeName !== "BR");
+      if (!/^(DIV|P)$/.test(pai.nodeName) || outros.length > 0) return;
+      alvo = pai;
+    }
+    alvo.replaceWith(criarPlayerYoutube(id));
+  });
 }
