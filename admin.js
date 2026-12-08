@@ -66,7 +66,7 @@ const btnInserirVideo = document.getElementById("btn-inserir-video");
 const inputImagemConteudo = document.getElementById("input-imagem-conteudo");
 const inputVideoConteudo = document.getElementById("input-video-conteudo");
 const seletorFonte = document.getElementById("seletor-fonte");
-const btnFormatoElementos = document.querySelectorAll(".btn-formato");
+const btnFormatoElementos = document.querySelectorAll(".ed-btn[data-comando]");
 const seletorBloco = document.getElementById("seletor-bloco");
 const seletorTamanho = document.getElementById("seletor-tamanho");
 const corTexto = document.getElementById("cor-texto");
@@ -227,7 +227,8 @@ function salvarSelecao() {
 
 function atualizarEstadoBotoes() {
   btnFormatoElementos.forEach((botao) => {
-    const ativo = document.queryCommandState(botao.dataset.comando);
+    let ativo = false;
+    try { ativo = document.queryCommandState(botao.dataset.comando); } catch (erro) {}
     botao.classList.toggle("formato-ativo", ativo);
   });
 
@@ -728,3 +729,14 @@ btnIrAgendamentos.addEventListener("click", () => {
 btnVoltarAgendamentos.addEventListener("click", () => mostrarTela(menuArea));
 filtroAtividadeAdmin.addEventListener("change", mostrarAgendamentos);
 mostrarPassados.addEventListener("change", mostrarAgendamentos);
+
+// --- Barra do editor: barrinha de cor atual e foco preservado ao clicar nos botões ---
+corTexto.addEventListener("input", (e) => {
+  document.getElementById("barra-cor-texto").style.background = e.target.value;
+});
+corMarcaTexto.addEventListener("input", (e) => {
+  document.getElementById("barra-marca-texto").style.background = e.target.value;
+});
+document.querySelectorAll(".editor-barra button").forEach((botao) => {
+  botao.addEventListener("mousedown", (e) => e.preventDefault());
+});

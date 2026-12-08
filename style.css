@@ -927,3 +927,15 @@ header h1 a:hover {
 .alternar-login button { background: none; border: none; color: #1b3a6b; font-weight: 600; cursor: pointer; text-decoration: underline; font-family: inherit; }
 .barra-aluno { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: white; border-radius: 12px; padding: 10px 16px; margin: 16px auto; max-width: 420px; font-size: 0.9em; }
 .item-agendamento .btn-cancelar-agendamento { background: #b23b3b; margin-top: 8px; }
+/* Barra do editor de notícias (estilo Docs) */
+#form-noticia .editor-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 6px 8px; background: #f3f5f9; border: 1px solid #ccc; border-bottom: none; border-radius: 8px 8px 0 0; position: sticky; top: 0; z-index: 5; }
+#form-noticia .editor-barra .ed-btn { display: inline-flex; align-items: center; justify-content: center; position: relative; min-width: 32px; height: 32px; padding: 0 6px; background: transparent; color: #333; border: none; border-radius: 6px; font-size: 0.9em; font-weight: 600; cursor: pointer; font-family: inherit; }
+#form-noticia .editor-barra .ed-btn:hover { background: #e3e8f1; }
+#form-noticia .editor-barra .ed-btn.formato-ativo { background: #d7e0ef !important; color: #1b3a6b !important; }
+#form-noticia .editor-barra .ed-sep { width: 1px; height: 20px; background: #ccd2dd; margin: 0 6px; }
+#form-noticia .editor-barra select { height: 32px; padding: 0 6px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #333; font-family: inherit; font-size: 0.85em; cursor: pointer; }
+#form-noticia .editor-barra select:hover { background: #e3e8f1; }
+#form-noticia .editor-barra .ed-cor { flex-direction: column; justify-content: center; gap: 1px; }
+#form-noticia .editor-barra .ed-cor-barra { display: block; width: 16px; height: 3px; border-radius: 2px; }
+#form-noticia .editor-barra .ed-cor input[type="color"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; padding: 0; border: none; cursor: pointer; }
+.editor-barra + .editor-rico { border-radius: 0 0 8px 8px; }

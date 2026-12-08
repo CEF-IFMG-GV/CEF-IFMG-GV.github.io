@@ -104,41 +104,63 @@
 
         <div class="bloco-form">
           <h3>Conteúdo</h3>
-          <div class="editor-botoes">
-            <select id="seletor-bloco">
-              <option value="p">Parágrafo</option>
+          <div class="editor-barra" role="toolbar" aria-label="Formatação de texto">
+            <button type="button" class="ed-btn" data-comando="undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer (Ctrl+Z)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg></button>
+            <button type="button" class="ed-btn" data-comando="redo" title="Refazer (Ctrl+Y)" aria-label="Refazer (Ctrl+Y)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg></button>
+            <span class="ed-sep"></span>
+            <select id="seletor-bloco" title="Estilo do parágrafo">
+              <option value="p">Texto normal</option>
               <option value="h2">Título</option>
               <option value="h3">Subtítulo</option>
             </select>
-            <select id="seletor-tamanho">
-              <option value="">Tamanho...</option>
-              <option value="2">Pequeno</option>
-              <option value="3">Normal</option>
-              <option value="5">Grande</option>
-              <option value="6">Muito grande</option>
-            </select>
-            <select id="seletor-fonte">
-              <option value="">Fonte...</option>
+            <select id="seletor-fonte" title="Fonte">
+              <option value="">Fonte</option>
               <option value="Poppins">Poppins</option>
+              <option value="Arial">Arial</option>
               <option value="Georgia">Georgia</option>
+              <option value="Times New Roman">Times New Roman</option>
+              <option value="Verdana">Verdana</option>
               <option value="Courier New">Courier New</option>
               <option value="Comic Sans MS">Comic Sans MS</option>
             </select>
-            <button type="button" class="btn-formato" data-comando="bold"><b>N</b></button>
-            <button type="button" class="btn-formato" data-comando="italic"><i>I</i></button>
-            <button type="button" class="btn-formato" data-comando="underline"><u>S</u></button>
-            <label class="editor-cor" title="Cor do texto">A <input type="color" id="cor-texto" value="#1b3a6b"></label>
-            <label class="editor-cor" title="Marca-texto">🖍️ <input type="color" id="cor-marca-texto" value="#ffe9a8"></label>
-            <button type="button" class="btn-formato" data-comando="insertUnorderedList">• Lista</button>
-            <button type="button" class="btn-formato" data-comando="insertOrderedList">1. Lista</button>
-            <button type="button" class="btn-formato" data-comando="justifyLeft">Esq.</button>
-            <button type="button" class="btn-formato" data-comando="justifyCenter">Centro</button>
-            <button type="button" class="btn-formato" data-comando="justifyRight">Dir.</button>
-            <button type="button" class="btn-formato" data-comando="justifyFull">Justif.</button>
-            <button type="button" id="btn-inserir-link">🔗 Link</button>
-            <button type="button" id="btn-limpar-formato">Limpar</button>
-            <button type="button" id="btn-inserir-imagem">🖼️ Imagem</button>
-            <button type="button" id="btn-inserir-video">🎬 Vídeo</button>
+            <select id="seletor-tamanho" title="Tamanho do texto">
+              <option value="">Tamanho</option>
+              <option value="2">Pequeno</option>
+              <option value="3">Normal</option>
+              <option value="4">Médio</option>
+              <option value="5">Grande</option>
+              <option value="6">Muito grande</option>
+            </select>
+            <span class="ed-sep"></span>
+            <button type="button" class="ed-btn" data-comando="bold" title="Negrito (Ctrl+B)" aria-label="Negrito (Ctrl+B)"><b>N</b></button>
+            <button type="button" class="ed-btn" data-comando="italic" title="Itálico (Ctrl+I)" aria-label="Itálico (Ctrl+I)"><i>I</i></button>
+            <button type="button" class="ed-btn" data-comando="underline" title="Sublinhado (Ctrl+U)" aria-label="Sublinhado (Ctrl+U)"><u>S</u></button>
+            <button type="button" class="ed-btn" data-comando="strikeThrough" title="Tachado" aria-label="Tachado"><s>abc</s></button>
+            <span class="ed-sep"></span>
+            <label class="ed-btn ed-cor" title="Cor do texto">
+              <span class="ed-cor-a">A</span><span class="ed-cor-barra" id="barra-cor-texto" style="background:#1b3a6b"></span>
+              <input type="color" id="cor-texto" value="#1b3a6b" aria-label="Cor do texto">
+            </label>
+            <label class="ed-btn ed-cor" title="Cor de destaque (marca-texto)">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span class="ed-cor-barra" id="barra-marca-texto" style="background:#ffe9a8"></span>
+              <input type="color" id="cor-marca-texto" value="#ffe9a8" aria-label="Cor de destaque">
+            </label>
+            <span class="ed-sep"></span>
+            <button type="button" class="ed-btn" id="btn-inserir-link" title="Inserir link" aria-label="Inserir link"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
+            <span class="ed-sep"></span>
+            <button type="button" class="ed-btn" data-comando="justifyLeft" title="Alinhar à esquerda" aria-label="Alinhar à esquerda"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg></button>
+            <button type="button" class="ed-btn" data-comando="justifyCenter" title="Centralizar" aria-label="Centralizar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="10" x2="6" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="18" y1="18" x2="6" y2="18"/></svg></button>
+            <button type="button" class="ed-btn" data-comando="justifyRight" title="Alinhar à direita" aria-label="Alinhar à direita"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="7" y2="18"/></svg></button>
+            <button type="button" class="ed-btn" data-comando="justifyFull" title="Justificar" aria-label="Justificar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="3" y2="18"/></svg></button>
+            <span class="ed-sep"></span>
+            <button type="button" class="ed-btn" data-comando="insertUnorderedList" title="Lista com marcadores" aria-label="Lista com marcadores"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
+            <button type="button" class="ed-btn" data-comando="insertOrderedList" title="Lista numerada" aria-label="Lista numerada"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="21" y1="6" y2="6"/><line x1="10" x2="21" y1="12" y2="12"/><line x1="10" x2="21" y1="18" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></button>
+            <button type="button" class="ed-btn" data-comando="outdent" title="Diminuir recuo" aria-label="Diminuir recuo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7 8 3 12 7 16"/><line x1="21" x2="11" y1="12" y2="12"/><line x1="21" x2="11" y1="6" y2="6"/><line x1="21" x2="11" y1="18" y2="18"/></svg></button>
+            <button type="button" class="ed-btn" data-comando="indent" title="Aumentar recuo" aria-label="Aumentar recuo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 8 7 12 3 16"/><line x1="21" x2="11" y1="12" y2="12"/><line x1="21" x2="11" y1="6" y2="6"/><line x1="21" x2="11" y1="18" y2="18"/></svg></button>
+            <span class="ed-sep"></span>
+            <button type="button" class="ed-btn" id="btn-inserir-imagem" title="Inserir imagem" aria-label="Inserir imagem"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></button>
+            <button type="button" class="ed-btn" id="btn-inserir-video" title="Inserir vídeo" aria-label="Inserir vídeo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></button>
+            <button type="button" class="ed-btn" id="btn-limpar-formato" title="Limpar formatação" aria-label="Limpar formatação">T<sub>x</sub></button>
           </div>
           <div id="editor-conteudo" class="editor-rico" contenteditable="true"></div>
           <input type="file" id="input-imagem-conteudo" accept="image/*" style="display:none;">
