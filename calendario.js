@@ -1,5 +1,6 @@
 import { db, auth } from "./firebase-config.js";
 import { collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import { temAntecedencia } from "./horarios.js";
 
 const form = document.querySelector("form[data-atividade]");
 const atividade = form.dataset.atividade;
@@ -68,6 +69,9 @@ function contarReservas(dia, horario) {
 function montarCalendario(mesReferencia = new Date()) {
   const container = document.getElementById("calendario");
   container.innerHTML = "";
+  function horariosDoFormulario() {
+  return Array.from(selectHorario.options).map((o) => o.value || o.textContent);
+}
 
   const ano = mesReferencia.getFullYear();
   const mes = mesReferencia.getMonth();
@@ -127,11 +131,12 @@ function montarCalendario(mesReferencia = new Date()) {
     const ehFeriado = FERIADOS.includes(dataFormatada);
     const ehSegundaAposFeriadoTerca = SEGUNDAS_APOS_FERIADO_TERCA.includes(dataFormatada);
     const noRecesso = dataDoDia > ULTIMO_DIA_ABERTO && dataDoDia < REABERTURA;
+    const semAntecedencia = !horariosDoFormulario().some((h) => temAntecedencia(dataFormatada, h));
 
     // Só fica "completo" se TODOS os horários bateram a capacidade máxima
     const diaCompleto = TODOS_HORARIOS.every((h) => contarReservas(dataFormatada, h) >= CAPACIDADE);
 
-    if (!ehDiaUtil || jaPassou || passouDoLimite || ehFeriado || ehSegundaAposFeriadoTerca || noRecesso || diaCompleto) {
+    if (!ehDiaUtil || jaPassou || passouDoLimite || ehFeriado || ehSegundaAposFeriadoTerca || noRecesso || diaCompleto || semAntecedencia) {
       celula.disabled = true;
       celula.classList.add("dia-desabilitado");
     } else {
@@ -167,7 +172,7 @@ function montarCalendario(mesReferencia = new Date()) {
 function atualizarHorariosDisponiveis(dataFormatada) {
   Array.from(selectHorario.options).forEach((opcao) => {
     const horario = opcao.value || opcao.textContent;
-    opcao.disabled = contarReservas(dataFormatada, horario) >= CAPACIDADE;
+    opcao.disabled = contarReservas(dataFormatada, horario) >= CAPACIDADE || !temAntecedencia(dataFormatada, horario);
   });
 
   const selecionadaOcupada = selectHorario.selectedOptions[0] && selectHorario.selectedOptions[0].disabled;

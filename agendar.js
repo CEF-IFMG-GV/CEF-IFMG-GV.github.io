@@ -1,4 +1,5 @@
 import { db, auth } from "./firebase-config.js";
+import { inicioDoHorario, temAntecedencia, ANTECEDENCIA_HORAS } from "./horarios.js";
 import {
   collection, addDoc, getDocs, query, where, serverTimestamp, Timestamp
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
@@ -75,6 +76,11 @@ form.addEventListener("submit", async (e) => {
     return;
   }
 
+  if (!temAntecedencia(dia, horario)) {
+    mostrarPopup("Só é possível agendar com pelo menos " + ANTECEDENCIA_HORAS + " horas de antecedência. Escolha outro horário.", false);
+    return;
+  }
+
   const textoOriginal = botaoEnviar.textContent;
   botaoEnviar.disabled = true;
   botaoEnviar.textContent = "Agendando...";
@@ -99,6 +105,7 @@ form.addEventListener("submit", async (e) => {
       nome, ra, ano, curso, dia, horario, atividade,
       uid: auth.currentUser.uid,
       criadoEm: serverTimestamp(),
+      inicioEm: Timestamp.fromDate(inicioDoHorario(dia, horario)),
       expiraEm: Timestamp.fromDate(calcularExpiraEm(dia, horario))
     };
     if (tabuleiro) dadosAgendamento.tabuleiro = tabuleiro;
