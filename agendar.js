@@ -93,7 +93,7 @@ form.addEventListener("submit", async (e) => {
 
     const dadosAgendamento = {
       nome, ra, ano, curso, dia, horario, atividade,
-      uid: auth.currentUser.uid,        // NOVA
+      uid: auth.currentUser.uid,
       criadoEm: serverTimestamp(),
       expiraEm: Timestamp.fromDate(calcularExpiraEm(dia, horario))
     };
