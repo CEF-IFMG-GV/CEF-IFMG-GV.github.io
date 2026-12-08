@@ -61,10 +61,6 @@ const capaStatus = document.getElementById("capa-status");
 const capaPreview = document.getElementById("capa-preview");
 
 const editorConteudo = document.getElementById("editor-conteudo");
-const btnInserirImagem = document.getElementById("btn-inserir-imagem");
-const btnInserirVideo = document.getElementById("btn-inserir-video");
-const inputImagemConteudo = document.getElementById("input-imagem-conteudo");
-const inputVideoConteudo = document.getElementById("input-video-conteudo");
 const seletorFonte = document.getElementById("seletor-fonte");
 const btnFormatoElementos = document.querySelectorAll(".ed-btn[data-comando]");
 const seletorBloco = document.getElementById("seletor-bloco");
@@ -279,70 +275,56 @@ function inserirNoEditor(node) {
   salvarSelecao();
 }
 
-// --- Inserir imagem ---
-btnInserirImagem.addEventListener("click", () => {
+// --- Anexar imagem ou vídeo do computador ---
+const btnAnexar = document.getElementById("btn-anexar");
+const inputAnexo = document.getElementById("input-anexo");
+const anexoStatus = document.getElementById("anexo-status");
+
+btnAnexar.addEventListener("click", () => {
   salvarSelecao();
-  inputImagemConteudo.click();
+  inputAnexo.click();
 });
 
-inputImagemConteudo.addEventListener("change", async () => {
-  const arquivo = inputImagemConteudo.files[0];
-  if (!arquivo) return;
+inputAnexo.addEventListener("change", async () => {
+  const arquivos = Array.from(inputAnexo.files);
+  inputAnexo.value = "";
 
-  const url = await enviarImagemParaCloudinary(arquivo);
-  const imagem = document.createElement("img");
-  imagem.src = url;
-  imagem.className = "imagem-inserida";
-  inserirNoEditor(imagem);
+  for (let i = 0; i < arquivos.length; i++) {
+    const arquivo = arquivos[i];
+    const ehVideo = arquivo.type.startsWith("video/");
+    const ehImagem = arquivo.type.startsWith("image/");
 
-  inputImagemConteudo.value = "";
-});
+    if (!ehVideo && !ehImagem) {
+      mostrarPopupAdmin("Só é possível anexar imagens e vídeos (" + arquivo.name + " foi ignorado).");
+      continue;
+    }
 
-// --- Inserir vídeo (link ou arquivo, via pop-up de escolha) ---
-btnInserirVideo.addEventListener("click", () => {
-  salvarSelecao();
-  document.getElementById("popup-video-overlay").style.display = "flex";
-});
+    anexoStatus.textContent = "Enviando " + (i + 1) + " de " + arquivos.length + "...";
+    try {
+      const url = ehVideo
+        ? await enviarVideoParaCloudinary(arquivo)
+        : await enviarImagemParaCloudinary(arquivo);
+      if (!url) throw new Error("sem endereço");
 
-document.getElementById("popup-video-link").addEventListener("click", () => {
-  document.getElementById("popup-video-overlay").style.display = "none";
-  const link = prompt("Cole o link do vídeo (YouTube ou link direto de um arquivo de vídeo):");
-  if (!link) return;
-
-  const wrapper = document.createElement("div");
-  wrapper.className = "video-inserido";
-  wrapper.contentEditable = "false";
-  wrapper.innerHTML = converterParaEmbed(link);
-  inserirNoEditor(wrapper);
-});
-
-document.getElementById("popup-video-arquivo").addEventListener("click", () => {
-  document.getElementById("popup-video-overlay").style.display = "none";
-  inputVideoConteudo.click();
-});
-
-inputVideoConteudo.addEventListener("change", async (e) => {
-  const arquivo = e.target.files[0];
-  if (!arquivo) return;
-
-  const url = await enviarVideoParaCloudinary(arquivo);
-  const wrapper = document.createElement("div");
-  wrapper.className = "video-inserido";
-  wrapper.contentEditable = "false";
-  wrapper.innerHTML = `<video controls width="100%" src="${url}"></video>`;
-  inserirNoEditor(wrapper);
-
-  e.target.value = "";
-});
-
-function converterParaEmbed(link) {
-  const youtubeMatch = link.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]+)/);
-  if (youtubeMatch) {
-    const id = youtubeMatch[1];
-    return `<iframe width="100%" height="315" src="https://www.youtube.com/embed/${id}" frameborder="0" allowfullscreen></iframe>`;
+      let elemento;
+      if (ehVideo) {
+        elemento = document.createElement("div");
+        elemento.className = "video-inserido";
+        elemento.contentEditable = "false";
+        elemento.innerHTML = `<video controls width="100%" src="${escaparHtml(url)}"></video>`;
+      } else {
+        elemento = document.createElement("img");
+        elemento.src = url;
+        elemento.className = "imagem-inserida";
+      }
+      inserirNoEditor(elemento);
+    } catch (erro) {
+      mostrarPopupAdmin("Não foi possível enviar " + arquivo.name + ".");
+    }
   }
-  return `<video controls width="100%" src="${link}"></video>`;
-}
+
+  anexoStatus.textContent = "";
+});
 
 // --- Botões de negrito, itálico e sublinhado ---
 btnFormatoElementos.forEach((botao) => {
@@ -449,7 +431,7 @@ formNoticia.addEventListener("submit", async (e) => {
     titulo: document.getElementById("titulo").value,
     resumo: document.getElementById("resumo").value,
     capa: capaUrlAtual,
-    conteudo: editorConteudo.innerHTML
+    conteudo: (linkificarEditorExceto(null), editorConteudo.innerHTML)
   };
 
   if (id) {
@@ -739,4 +721,99 @@ corMarcaTexto.addEventListener("input", (e) => {
 });
 document.querySelectorAll(".editor-barra button").forEach((botao) => {
   botao.addEventListener("mousedown", (e) => e.preventDefault());
+});
+
+// --- Links automáticos no editor: basta colar ou digitar o endereço ---
+function limparFimDaUrl(url) {
+  const sobra = (url.match(/[.,;:!?)\]'"]+$/) || [""])[0];
+  return url.slice(0, url.length - sobra.length);
+}
+
+function criarLinkAutomatico(endereco) {
+  const a = document.createElement("a");
+  a.href = /^www\./i.test(endereco) ? "https://" + endereco : endereco;
+  a.textContent = endereco;
+  return a;
+}
+
+// Transforma o endereço que acabou de ser digitado/colado, logo antes do cursor
+function linkificarAntesDoCursor(exigirEspaco) {
+  const selecao = window.getSelection();
+  if (!selecao.rangeCount || !selecao.isCollapsed) return;
+  const no = selecao.anchorNode;
+  if (!no || no.nodeType !== Node.TEXT_NODE || !editorConteudo.contains(no)) return;
+  if (no.parentElement.closest("a")) return;
+
+  const posicao = selecao.anchorOffset;
+  const antes = no.nodeValue.slice(0, posicao);
+  const regex = exigirEspaco
+    ? /(^|\s)((?:https?:\/\/|www\.)\S+)\s$/i
+    : /(^|\s)((?:https?:\/\/|www\.)\S+)$/i;
+  const achado = antes.match(regex);
+  if (!achado) return;
+
+  const inicio = achado.index + achado[1].length;
+  const url = limparFimDaUrl(achado[2]);
+  let resto = no.nodeValue.slice(inicio + url.length);
+  let novaPosicao = posicao - (inicio + url.length);
+
+  // Ao colar, deixa um espaço depois do link para o texto seguinte não entrar nele
+  if (!exigirEspaco && !/^\s/.test(resto)) {
+    resto = "\u00a0" + resto;
+    novaPosicao += 1;
+  }
+
+  const antesDoLink = document.createTextNode(no.nodeValue.slice(0, inicio));
+  const link = criarLinkAutomatico(url);
+  const depoisDoLink = document.createTextNode(resto);
+  const pai = no.parentNode;
+  pai.insertBefore(antesDoLink, no);
+  pai.insertBefore(link, no);
+  pai.insertBefore(depoisDoLink, no);
+  pai.removeChild(no);
+
+  selecao.collapse(depoisDoLink, Math.max(0, Math.min(novaPosicao, depoisDoLink.nodeValue.length)));
+}
+
+// Transforma todos os endereços soltos do editor (menos no trecho onde está o cursor)
+function linkificarEditorExceto(noIgnorado) {
+  const caminhante = document.createTreeWalker(editorConteudo, NodeFilter.SHOW_TEXT);
+  const nos = [];
+  while (caminhante.nextNode()) nos.push(caminhante.currentNode);
+
+  nos.forEach((no) => {
+    if (no === noIgnorado) return;
+    if (no.parentElement.closest("a") || no.parentElement.closest(".video-inserido")) return;
+
+    const texto = no.nodeValue;
+    const regex = /(^|\s)((?:https?:\/\/|www\.)\S+)/gi;
+    const fragmento = document.createDocumentFragment();
+    let ultimo = 0;
+    let mudou = false;
+    let achado;
+
+    while ((achado = regex.exec(texto)) !== null) {
+      const inicio = achado.index + achado[1].length;
+      const url = limparFimDaUrl(achado[2]);
+      fragmento.appendChild(document.createTextNode(texto.slice(ultimo, inicio)));
+      fragmento.appendChild(criarLinkAutomatico(url));
+      ultimo = inicio + url.length;
+      mudou = true;
+    }
+
+    if (!mudou) return;
+    fragmento.appendChild(document.createTextNode(texto.slice(ultimo)));
+    no.replaceWith(fragmento);
+  });
+}
+
+editorConteudo.addEventListener("input", (e) => {
+  if (e.inputType === "insertText" && /^\s$/.test(e.data || "")) {
+    linkificarAntesDoCursor(true);
+  } else if (e.inputType === "insertParagraph" || e.inputType === "insertLineBreak") {
+    linkificarEditorExceto(window.getSelection().anchorNode);
+  } else if (e.inputType === "insertFromPaste") {
+    linkificarAntesDoCursor(false);
+    linkificarEditorExceto(window.getSelection().anchorNode);
+  }
 });
