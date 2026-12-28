@@ -10,6 +10,38 @@ export function escaparHtml(texto) {
     .replace(/'/g, "&#39;");
 }
 
+// Ex.: "28 de dezembro de 2026"
+export function formatarData(timestamp) {
+  if (!timestamp) return "";
+  return timestamp.toDate().toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+}
+
+// Pede ao Cloudinary uma versão mais leve da foto: no máximo com essa largura (em pixels) e
+// no formato que o navegador preferir. Endereços de outros sites voltam sem mudança.
+export function fotoLeve(url, largura) {
+  return String(url ?? "").replace(
+    /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?=v\d+\/)/,
+    `$1f_auto,q_auto,c_limit,w_${largura}/`
+  );
+}
+
+// Cartão usado no início e na página de notícias. O cartão inteiro é um link para a notícia.
+export function criarCartaoNoticia(id, noticia, adiarFoto = false) {
+  const card = document.createElement("article");
+  card.className = "noticia-card";
+  card.innerHTML = `
+    <a href="noticia.html?id=${id}">
+      <img ${adiarFoto ? 'loading="lazy"' : ""} src="${escaparHtml(fotoLeve(noticia.capa, 800))}" alt="${escaparHtml(noticia.titulo)}">
+      <div class="noticia-texto">
+        <span class="noticia-data">${formatarData(noticia.criadoEm)}</span>
+        <h3>${escaparHtml(noticia.titulo)}</h3>
+        <p>${escaparHtml(noticia.resumo)}</p>
+      </div>
+    </a>
+  `;
+  return card;
+}
+
 // Só deixa passar iframes do YouTube (o DOMPurify é carregado por <script> no HTML)
 if (window.DOMPurify) {
   window.DOMPurify.addHook("afterSanitizeAttributes", (no) => {
@@ -36,6 +68,12 @@ export function linkificar(html) {
   const regex = /(?:https?:\/\/|www\.)[^\s<]+/gi;
 
   trocarYoutubeSolitario(corpo);
+
+  // fotos no meio do texto: versão leve, baixada só quando a pessoa chega perto dela
+  corpo.querySelectorAll("img[src]").forEach((img) => {
+    img.setAttribute("loading", "lazy");
+    img.src = fotoLeve(img.getAttribute("src"), 1200);
+  });
 
   // links criados no editor também abrem em outra aba
   corpo.querySelectorAll("a[href]").forEach((a) => {

@@ -1,17 +1,18 @@
-import { db, auth, firebaseConfig } from "./firebase-config.js";
+import { db, firebaseConfig } from "./firebase-config.js?v=3";
+import { auth } from "./firebase-login.js?v=3";
 import {
   collection, addDoc, getDocs, deleteDoc, doc, updateDoc, getDoc, setDoc,
   query, orderBy, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-lite.js";
 import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
 import {
-  signInWithEmailAndPassword, onAuthStateChanged, signOut, getAuth, createUserWithEmailAndPassword,
+  signInWithEmailAndPassword, onAuthStateChanged, signOut, initializeAuth, inMemoryPersistence, createUserWithEmailAndPassword,
   setPersistence, browserLocalPersistence, browserSessionPersistence, sendPasswordResetEmail, updateProfile
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
 
-import { escaparHtml, limparConteudo, idDoYoutube, criarPlayerYoutube, ehQuebraOuBloco } from "./utils.js";
-import { ehContaAluno } from "./aluno.js";
-import { avisar as mostrarPopupAdmin, confirmar, perguntar } from "./popup.js";
+import { escaparHtml, limparConteudo, fotoLeve, idDoYoutube, criarPlayerYoutube, ehQuebraOuBloco } from "./utils.js?v=3";
+import { ehContaAluno } from "./aluno.js?v=3";
+import { avisar as mostrarPopupAdmin, confirmar, perguntar } from "./popup.js?v=3";
 
 const CLOUDINARY_CLOUD_NAME = "bkwfwviq";
 const CLOUDINARY_UPLOAD_PRESET = "Site-IFMG";
@@ -163,30 +164,23 @@ document.getElementById("link-esqueceu-senha").addEventListener("click", async (
 
 btnSair.addEventListener("click", () => signOut(auth));
 
-// --- Upload no Cloudinary (imagem e vídeo) ---
-async function enviarImagemParaCloudinary(arquivo) {
+// --- Upload no Cloudinary (tipo: "image" ou "video"; PDF entra como "image") ---
+async function enviarParaCloudinary(arquivo, tipo) {
   const dadosForm = new FormData();
   dadosForm.append("file", arquivo);
   dadosForm.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
 
-  const resposta = await fetch(
-    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
-    { method: "POST", body: dadosForm }
-  );
-  const dados = await resposta.json();
-  return dados.secure_url;
-}
-
-async function enviarVideoParaCloudinary(arquivo) {
-  const dadosForm = new FormData();
-  dadosForm.append("file", arquivo);
-  dadosForm.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-
-  const resposta = await fetch(
-    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`,
-    { method: "POST", body: dadosForm }
-  );
-  const dados = await resposta.json();
+  let resposta;
+  try {
+    resposta = await fetch(
+      `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${tipo}/upload`,
+      { method: "POST", body: dadosForm }
+    );
+  } catch (erro) {
+    throw new Error("Sem conexão com o Cloudinary. Confira a internet.");
+  }
+  const dados = await resposta.json().catch(() => ({}));
+  if (!dados.secure_url) throw new Error((dados.error && dados.error.message) || "O envio falhou.");
   return dados.secure_url;
 }
 
@@ -198,22 +192,12 @@ async function enviarPdfParaCloudinary(arquivo) {
     throw new Error("O PDF passa do limite de " + LIMITE_PDF_MB + " MB.");
   }
 
-  const dadosForm = new FormData();
-  dadosForm.append("file", arquivo);
-  dadosForm.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-
-  // Para o Cloudinary, PDF entra junto com as imagens
-  const resposta = await fetch(
-    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
-    { method: "POST", body: dadosForm }
-  );
-  const dados = await resposta.json();
-  if (!dados.secure_url) throw new Error((dados.error && dados.error.message) || "O envio falhou.");
+  const url = await enviarParaCloudinary(arquivo, "image");
 
   // Confere se o arquivo abre: o Cloudinary pode bloquear PDFs até a opção ser liberada na conta
   let bloqueado = false;
   try {
-    const teste = await fetch(dados.secure_url);
+    const teste = await fetch(url);
     bloqueado = teste.status === 401 || teste.status === 403;
   } catch (erro) {
     // sem resposta para conferir: segue em frente
@@ -221,7 +205,7 @@ async function enviarPdfParaCloudinary(arquivo) {
   if (bloqueado) {
     throw new Error("O Cloudinary está bloqueando PDFs. Libere a entrega de PDF nas configurações de segurança (Security) da conta.");
   }
-  return dados.secure_url;
+  return url;
 }
 
 // Cartão que aparece na notícia e abre o PDF em outra aba
@@ -242,12 +226,18 @@ capaArquivo.addEventListener("change", async () => {
   if (!arquivo) return;
 
   capaStatus.textContent = "Enviando imagem...";
-  const url = await enviarImagemParaCloudinary(arquivo);
-  capaUrlAtual = url;
-
-  capaPreview.src = url;
-  capaPreview.style.display = "block";
-  capaStatus.textContent = "Imagem enviada!";
+  btnSalvar.disabled = true; // não deixa publicar com a capa pela metade
+  try {
+    capaUrlAtual = await enviarParaCloudinary(arquivo, "image");
+    capaPreview.src = capaUrlAtual;
+    capaPreview.style.display = "block";
+    capaStatus.textContent = "Imagem enviada!";
+  } catch (erro) {
+    capaArquivo.value = "";
+    capaStatus.textContent = "A imagem não foi enviada: " + erro.message;
+  } finally {
+    btnSalvar.disabled = false;
+  }
 });
 
 // --- Inserir conteúdo no editor rico, na posição do cursor ---
@@ -353,10 +343,7 @@ inputAnexo.addEventListener("change", async () => {
         continue;
       }
 
-      const url = ehVideo
-        ? await enviarVideoParaCloudinary(arquivo)
-        : await enviarImagemParaCloudinary(arquivo);
-      if (!url) throw new Error("sem endereço");
+      const url = await enviarParaCloudinary(arquivo, ehVideo ? "video" : "image");
 
       let elemento;
       if (ehVideo) {
@@ -371,7 +358,7 @@ inputAnexo.addEventListener("change", async () => {
       }
       inserirNoEditor(elemento);
     } catch (erro) {
-      mostrarPopupAdmin("Não foi possível enviar " + arquivo.name + "." + (ehPdf ? " " + erro.message : ""));
+      mostrarPopupAdmin("Não foi possível enviar " + arquivo.name + ". " + erro.message);
     }
   }
 
@@ -486,14 +473,27 @@ formNoticia.addEventListener("submit", async (e) => {
     conteudo: (linkificarEditorExceto(null), editorConteudo.innerHTML)
   };
 
-  if (id) {
-    dadosNoticia.atualizadoEm = serverTimestamp();
-    dadosNoticia.autorAtualizacao = auth.currentUser.displayName || auth.currentUser.email;
-    await updateDoc(doc(db, "noticias", id), dadosNoticia);
-  } else {
-    dadosNoticia.criadoEm = serverTimestamp();
-    dadosNoticia.autorCriacao = auth.currentUser.displayName || auth.currentUser.email;
-    await addDoc(collection(db, "noticias"), dadosNoticia);
+  // Botão travado enquanto salva, para dois cliques não criarem a notícia duas vezes
+  const textoDoBotao = btnSalvar.textContent;
+  btnSalvar.disabled = true;
+  btnSalvar.textContent = "Salvando...";
+  try {
+    const autor = auth.currentUser.displayName || auth.currentUser.email;
+    if (id) {
+      dadosNoticia.atualizadoEm = serverTimestamp();
+      dadosNoticia.autorAtualizacao = autor;
+      await updateDoc(doc(db, "noticias", id), dadosNoticia);
+    } else {
+      dadosNoticia.criadoEm = serverTimestamp();
+      dadosNoticia.autorCriacao = autor;
+      await addDoc(collection(db, "noticias"), dadosNoticia);
+    }
+  } catch (erro) {
+    mostrarPopupAdmin("A notícia não foi salva: " + erro.message + " O texto continua aqui; tente de novo.");
+    return;
+  } finally {
+    btnSalvar.disabled = false;
+    btnSalvar.textContent = textoDoBotao;
   }
 
   mostrarPopupAdmin("Notícia salva com sucesso!");
@@ -505,7 +505,13 @@ async function carregarPostadas() {
   listaPostadas.innerHTML = '<p class="estado">Carregando...</p>';
 
   const q = query(collection(db, "noticias"), orderBy("criadoEm", "desc"));
-  const resultado = await getDocs(q);
+  let resultado;
+  try {
+    resultado = await getDocs(q);
+  } catch (erro) {
+    listaPostadas.textContent = "Erro ao carregar: " + erro.message;
+    return;
+  }
 
   listaPostadas.innerHTML = "";
 
@@ -516,7 +522,7 @@ async function carregarPostadas() {
     const card = document.createElement("article");
     card.className = "postada";
     card.innerHTML = `
-      <img src="${escaparHtml(noticia.capa)}" alt="">
+      <img src="${escaparHtml(fotoLeve(noticia.capa, 300))}" alt="" loading="lazy">
       <div class="postada-texto">
         <h3>${escaparHtml(noticia.titulo)}</h3>
         <span class="noticia-data">${formatarData(noticia.criadoEm)}</span>
@@ -543,8 +549,12 @@ async function carregarPostadas() {
 
     card.querySelector(".btn-excluir-postada").addEventListener("click", async () => {
       if (await confirmar("Excluir a notícia \"" + noticia.titulo.trim() + "\"? Não dá para desfazer.", "Excluir")) {
-        await deleteDoc(doc(db, "noticias", id));
-        carregarPostadas();
+        try {
+          await deleteDoc(doc(db, "noticias", id));
+          carregarPostadas();
+        } catch (erro) {
+          mostrarPopupAdmin("Não foi possível excluir: " + erro.message);
+        }
       }
     });
 
@@ -570,7 +580,7 @@ formUsuario.addEventListener("submit", async (e) => {
   usuarioStatus.textContent = "Criando conta...";
 
   const appSecundario = initializeApp(firebaseConfig, "secundario-" + Date.now());
-  const authSecundario = getAuth(appSecundario);
+  const authSecundario = initializeAuth(appSecundario, { persistence: inMemoryPersistence });
 
   try {
     const credencial = await createUserWithEmailAndPassword(authSecundario, email, senha);
@@ -621,9 +631,14 @@ btnIrImagens.addEventListener("click", async () => {
   imagensStatus.textContent = "Carregando...";
   mostrarTela(document.getElementById("imagens-area"));
 
-  const referencia = doc(db, "configuracoes", "imagens-agendamento");
-  const snap = await getDoc(referencia);
-  const dados = snap.exists() ? snap.data() : {};
+  let dados;
+  try {
+    const snap = await getDoc(doc(db, "configuracoes", "imagens-agendamento"));
+    dados = snap.exists() ? snap.data() : {};
+  } catch (erro) {
+    imagensStatus.textContent = "Erro ao carregar: " + erro.message;
+    return;
+  }
 
   atividadesImagem.forEach((atividade) => {
     const url = dados[atividade];
@@ -646,7 +661,14 @@ atividadesImagem.forEach((atividade) => {
     if (!arquivo) return;
 
     imagensStatus.textContent = `Enviando imagem (${atividade})...`;
-    const url = await enviarImagemParaCloudinary(arquivo);
+    let url;
+    try {
+      url = await enviarParaCloudinary(arquivo, "image");
+    } catch (erro) {
+      e.target.value = "";
+      imagensStatus.textContent = "A imagem não foi enviada: " + erro.message;
+      return;
+    }
     urlsImagensAtuais[atividade] = url;
 
     const preview = document.getElementById(`imagem-${atividade}-preview`);
@@ -658,9 +680,12 @@ atividadesImagem.forEach((atividade) => {
 
 btnSalvarImagens.addEventListener("click", async () => {
   imagensStatus.textContent = "Salvando...";
-  const referencia = doc(db, "configuracoes", "imagens-agendamento");
-  await setDoc(referencia, urlsImagensAtuais, { merge: true });
-  imagensStatus.textContent = "Imagens salvas com sucesso!";
+  try {
+    await setDoc(doc(db, "configuracoes", "imagens-agendamento"), urlsImagensAtuais, { merge: true });
+    imagensStatus.textContent = "Imagens salvas com sucesso!";
+  } catch (erro) {
+    imagensStatus.textContent = "As imagens não foram salvas: " + erro.message;
+  }
 });
 
 // --- Agendamentos (visão do admin) ---

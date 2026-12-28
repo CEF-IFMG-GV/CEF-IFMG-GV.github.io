@@ -1,6 +1,6 @@
-import { db } from "./firebase-config.js";
-import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
-import { escaparHtml } from "./utils.js";
+import { db } from "./firebase-config.js?v=3";
+import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-lite.js";
+import { criarCartaoNoticia } from "./utils.js?v=3";
 
 const lista = document.getElementById("noticias-lista-todas");
 const campoBusca = document.getElementById("busca-noticia");
@@ -12,14 +12,21 @@ const btnLimpar = document.getElementById("btn-limpar-filtros");
 let todasAsNoticias = [];
 
 function normalizar(texto) {
-  return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return String(texto ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
 async function carregarTodas() {
   lista.innerHTML = '<p class="estado">Carregando notícias...</p>';
 
   const q = query(collection(db, "noticias"), orderBy("criadoEm", "desc"));
-  const resultado = await getDocs(q);
+  let resultado;
+  try {
+    resultado = await getDocs(q);
+  } catch (erro) {
+    console.error(erro);
+    lista.innerHTML = '<p class="estado">Não foi possível carregar as notícias. Confira a internet e atualize a página.</p>';
+    return;
+  }
 
   todasAsNoticias = [];
   resultado.forEach((docSnap) => {
@@ -61,27 +68,10 @@ function renderizar(noticias) {
     return;
   }
 
-  noticias.forEach((noticia) => {
-    const card = document.createElement("article");
-    card.className = "noticia-card";
-    card.innerHTML = `
-      <a href="noticia.html?id=${noticia.id}">
-        <img src="${escaparHtml(noticia.capa)}" alt="${escaparHtml(noticia.titulo)}">
-        <div class="noticia-texto">
-          <span class="noticia-data">${formatarData(noticia.criadoEm)}</span>
-          <h3>${escaparHtml(noticia.titulo)}</h3>
-          <p>${escaparHtml(noticia.resumo)}</p>
-        </div>
-      </a>
-    `;
-    lista.appendChild(card);
+  noticias.forEach((noticia, posicao) => {
+    // da 4ª em diante, a foto só é baixada quando a pessoa rola até perto dela
+    lista.appendChild(criarCartaoNoticia(noticia.id, noticia, posicao > 2));
   });
-}
-
-function formatarData(timestamp) {
-  if (!timestamp) return "";
-  const data = timestamp.toDate();
-  return data.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
 }
 
 campoBusca.addEventListener("input", aplicarFiltros);

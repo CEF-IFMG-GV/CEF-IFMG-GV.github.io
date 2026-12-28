@@ -1,14 +1,16 @@
-import { db, auth } from "./firebase-config.js";
-import { collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
-import { temAntecedencia } from "./horarios.js";
-import { sincronizarEscolhas } from "./escolhas.js";
+import { db } from "./firebase-config.js?v=3";
+import { auth } from "./firebase-login.js?v=3";
+import { collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-lite.js";
+import { temAntecedencia } from "./horarios.js?v=3";
+import { sincronizarEscolhas } from "./escolhas.js?v=3";
 
 const form = document.querySelector("form[data-atividade]");
 const atividade = form.dataset.atividade;
 const selectHorario = form.querySelector("[name=horario]");
 const selectTabuleiro = form.querySelector("[name=tabuleiro]"); // só existe no xadrez
 
-const TODOS_HORARIOS = ["13h-14h", "14h-15h", "15h-16h"];
+// Os horários vêm do próprio formulário, para o calendário nunca ficar diferente dele
+const TODOS_HORARIOS = Array.from(selectHorario.options).map((o) => o.value || o.textContent);
 
 // Quantas pessoas cabem no MESMO horário: xadrez tem 4 tabuleiros,
 // sinuca e ping-pong têm 1 unidade só.
@@ -47,14 +49,54 @@ const SEGUNDAS_APOS_FERIADO_TERCA = FERIADOS
     return paraTexto(segunda);
   });
 
-// Ex: { "09/09/2026": [{horario:"13h-14h", tabuleiro:"1"}, {horario:"13h-14h", tabuleiro:"2"}] }
+const DIAS_A_FRENTE = 30;
+
+function inicioDeHoje() {
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  return hoje;
+}
+
+function ultimoDiaPermitido() {
+  const limite = inicioDeHoje();
+  limite.setDate(limite.getDate() + DIAS_A_FRENTE);
+  return limite;
+}
+
+// O dia aceita agendamento? (só segunda a quinta, dentro do prazo, fora de feriado e recesso)
+function diaAberto(data) {
+  const texto = paraTexto(data);
+  const ehDiaUtil = data.getDay() >= 1 && data.getDay() <= 4;
+  const noPrazo = data >= inicioDeHoje() && data <= ultimoDiaPermitido();
+  const ehFeriado = FERIADOS.includes(texto) || SEGUNDAS_APOS_FERIADO_TERCA.includes(texto);
+  const noRecesso = data > ULTIMO_DIA_ABERTO && data < REABERTURA;
+  return ehDiaUtil && noPrazo && !ehFeriado && !noRecesso;
+}
+
+function diasAbertos() {
+  const dias = [];
+  const data = inicioDeHoje();
+  for (let i = 0; i <= DIAS_A_FRENTE; i++) {
+    if (diaAberto(data)) dias.push(paraTexto(data));
+    data.setDate(data.getDate() + 1);
+  }
+  return dias;
+}
+
+// Ex: { "09/09/2026": [{horario:"12:30h-13:10h", tabuleiro:"1"}, {horario:"12:30h-13:10h", tabuleiro:"2"}] }
 let reservasPorDia = {};
 
 async function carregarReservas() {
-  const q = query(collection(db, "agendamentos"), where("atividade", "==", atividade));
+  reservasPorDia = {};
+
+  // Busca só os dias que ainda dá para agendar, em vez de todas as reservas já feitas.
+  // (O "in" do Firestore aceita até 30 valores; de segunda a quinta são no máximo 19.)
+  const dias = diasAbertos();
+  if (dias.length === 0) return; // recesso: não há o que buscar
+
+  const q = query(collection(db, "agendamentos"), where("atividade", "==", atividade), where("dia", "in", dias));
   const resultado = await getDocs(q);
 
-  reservasPorDia = {};
   resultado.forEach((docSnap) => {
     const dados = docSnap.data();
     if (!reservasPorDia[dados.dia]) reservasPorDia[dados.dia] = [];
@@ -70,9 +112,6 @@ function contarReservas(dia, horario) {
 function montarCalendario(mesReferencia = new Date()) {
   const container = document.getElementById("calendario");
   container.innerHTML = "";
-  function horariosDoFormulario() {
-  return Array.from(selectHorario.options).map((o) => o.value || o.textContent);
-}
 
   const ano = mesReferencia.getFullYear();
   const mes = mesReferencia.getMonth();
@@ -118,15 +157,8 @@ function montarCalendario(mesReferencia = new Date()) {
     grade.appendChild(document.createElement("span"));
   }
 
-  const hoje = new Date();
-  hoje.setHours(0, 0, 0, 0);
-
-  const limite = new Date(hoje);
-  limite.setDate(limite.getDate() + 30);
-
   for (let dia = 1; dia <= totalDiasNoMes; dia++) {
     const dataDoDia = new Date(ano, mes, dia);
-    const diaDaSemana = dataDoDia.getDay();
 
     const celula = document.createElement("button");
     celula.type = "button";
@@ -135,18 +167,12 @@ function montarCalendario(mesReferencia = new Date()) {
 
     const dataFormatada = paraTexto(dataDoDia);
 
-    const ehDiaUtil = diaDaSemana >= 1 && diaDaSemana <= 4;
-    const jaPassou = dataDoDia < hoje;
-    const passouDoLimite = dataDoDia > limite;
-    const ehFeriado = FERIADOS.includes(dataFormatada);
-    const ehSegundaAposFeriadoTerca = SEGUNDAS_APOS_FERIADO_TERCA.includes(dataFormatada);
-    const noRecesso = dataDoDia > ULTIMO_DIA_ABERTO && dataDoDia < REABERTURA;
-    const semAntecedencia = !horariosDoFormulario().some((h) => temAntecedencia(dataFormatada, h));
+    const semAntecedencia = !TODOS_HORARIOS.some((h) => temAntecedencia(dataFormatada, h));
 
     // Só fica "completo" se TODOS os horários bateram a capacidade máxima
     const diaCompleto = TODOS_HORARIOS.every((h) => contarReservas(dataFormatada, h) >= CAPACIDADE);
 
-    if (!ehDiaUtil || jaPassou || passouDoLimite || ehFeriado || ehSegundaAposFeriadoTerca || noRecesso || diaCompleto || semAntecedencia) {
+    if (!diaAberto(dataDoDia) || diaCompleto || semAntecedencia) {
       celula.disabled = true;
       celula.classList.add("dia-desabilitado");
     } else {
@@ -174,7 +200,7 @@ function montarCalendario(mesReferencia = new Date()) {
 
   const btnSeguinte = document.getElementById("mes-seguinte");
   const primeiroDiaProximoMes = new Date(ano, mes + 1, 1);
-  if (primeiroDiaProximoMes > limite) {
+  if (primeiroDiaProximoMes > ultimoDiaPermitido()) {
     btnSeguinte.disabled = true;
     btnSeguinte.classList.add("dia-desabilitado");
   } else {
@@ -226,4 +252,18 @@ if (selectTabuleiro) {
   });
 }
 
-auth.authStateReady().then(carregarReservas).then(() => montarCalendario());
+// Sem login não há o que carregar: o guarda-aluno.js já está levando para a tela de entrar
+async function iniciar() {
+  await auth.authStateReady();
+  if (!auth.currentUser) return;
+  try {
+    await carregarReservas();
+    montarCalendario();
+  } catch (erro) {
+    console.error(erro);
+    document.getElementById("calendario").innerHTML =
+      '<p class="estado">Não foi possível carregar o calendário. Confira a internet e atualize a página.</p>';
+  }
+}
+
+iniciar();
