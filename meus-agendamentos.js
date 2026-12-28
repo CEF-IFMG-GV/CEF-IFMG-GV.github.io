@@ -2,6 +2,7 @@ import { db, auth } from "./firebase-config.js";
 import { collection, query, where, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { escaparHtml } from "./utils.js";
 import { ehContaAluno } from "./aluno.js";
+import { avisar, confirmar } from "./popup.js";
 
 const lista = document.getElementById("lista-meus-agendamentos");
 const NOMES = { sinuca: "Mesa de Sinuca", xadrez: "Tabuleiro de Xadrez", pingpong: "Tênis de Mesa" };
@@ -30,34 +31,49 @@ async function carregar() {
   renderizar(futuros);
 }
 
+// "02/03/2027" -> "terça-feira, 2 de março"
+function diaPorExtenso(dia) {
+  const [d, m, a] = String(dia).split("/").map(Number);
+  const data = new Date(a, m - 1, d);
+  if (isNaN(data)) return dia;
+  return data.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+}
+
+const SEM_RESERVAS = '<p class="estado">Você não tem agendamentos futuros. <a href="agendamento.html">Agendar um horário</a></p>';
+
 function renderizar(futuros) {
   if (futuros.length === 0) {
-    lista.innerHTML = "<p>Você não tem agendamentos futuros.</p>";
+    lista.innerHTML = SEM_RESERVAS;
     return;
   }
 
   lista.innerHTML = "";
   futuros.forEach((ag) => {
     const card = document.createElement("div");
-    card.className = "item-agendamento";
+    card.className = "reserva";
+    // Desenho da atividade (só existe para as três conhecidas)
+    const figura = NOMES[ag.atividade] ? `<img src="imagens/${ag.atividade}.svg" alt="" width="52" height="52">` : "";
     card.innerHTML = `
-      <h3>${escaparHtml(NOMES[ag.atividade] || ag.atividade)}</h3>
-      <p><strong>Dia:</strong> ${escaparHtml(ag.dia)}</p>
-      <p><strong>Horário:</strong> ${escaparHtml(ag.horario)}</p>
-      ${ag.tabuleiro ? `<p><strong>Tabuleiro:</strong> ${escaparHtml(ag.tabuleiro)}</p>` : ""}
+      ${figura}
+      <div class="reserva-info">
+        <h3>${escaparHtml(NOMES[ag.atividade] || ag.atividade)}${ag.tabuleiro ? ", nº " + escaparHtml(ag.tabuleiro) : ""}</h3>
+        <p>${escaparHtml(diaPorExtenso(ag.dia))}</p>
+        <p>${escaparHtml(ag.horario)}</p>
+      </div>
       <button type="button" class="btn-cancelar-agendamento">Cancelar agendamento</button>
     `;
 
     card.querySelector(".btn-cancelar-agendamento").addEventListener("click", async (e) => {
-      if (!confirm("Cancelar esse agendamento?")) return;
-      e.target.disabled = true;
+      const botao = e.currentTarget;
+      if (!(await confirmar("Cancelar esse agendamento?", "Cancelar agendamento"))) return;
+      botao.disabled = true;
       try {
         await deleteDoc(doc(db, "agendamentos", ag.id));
         card.remove();
-        if (!lista.children.length) lista.innerHTML = "<p>Você não tem agendamentos futuros.</p>";
+        if (!lista.children.length) lista.innerHTML = SEM_RESERVAS;
       } catch (erro) {
-        e.target.disabled = false;
-        alert("Não foi possível cancelar: " + erro.message);
+        botao.disabled = false;
+        avisar("Não foi possível cancelar: " + erro.message);
       }
     });
 

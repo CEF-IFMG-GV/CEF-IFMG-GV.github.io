@@ -2,18 +2,19 @@
 <html lang="pt-br">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Painel de Notícias — Espaço IFMG</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1b3a6b">
+  <title>Painel do Grêmio — Espaço IFMG</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Roboto:wght@400;700&family=Open+Sans:wght@400;700&family=Lato:wght@400;700&family=Montserrat:wght@400;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <header>
-     <h1><a href="index.html">Chapa dos Estudantes Federais - CEF</a></h1>
-    <nav>
-      <a href="index.html">Início</a>
-      <a href="agendamento.html">Agendamento</a>
-      <a href="blog.html">Notícias</a>
+<body class="pagina-admin">
+  <header class="topo">
+    <h1><a href="index.html"><span class="marca-sigla">CEF</span> <span class="marca-nome">Chapa dos Estudantes Federais</span></a></h1>
+    <nav class="menu" aria-label="Site público">
+      <a href="index.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></a>
+      <a href="agendamento.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Agendamento</span></a>
+      <a href="blog.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h13v16H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v9a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h5"/></svg><span>Notícias</span></a>
     </nav>
   </header>
 
@@ -22,22 +23,25 @@
     <!-- TELA 1: Login -->
     <section id="login-area" class="tela-login">
   <div class="login-caixa">
-    <h2>Fazer login</h2>
+    <h2>Painel do Grêmio</h2>
+    <p class="texto-ajuda">Área da equipe para publicar notícias e cuidar dos agendamentos.</p>
     <form id="form-login">
-      <input type="email" id="email" placeholder="E-mail" required>
+      <label for="email">E-mail</label>
+      <input type="email" id="email" autocomplete="username" required>
 
-     <div class="campo-senha-wrapper">
-  <input type="password" id="senha" placeholder="Senha" required>
-  <button type="button" id="btn-mostrar-senha" class="btn-olho">
-    <span id="icone-olho"></span>
-  </button>
-</div>
+      <label for="senha">Senha</label>
+      <div class="campo-senha-wrapper">
+        <input type="password" id="senha" autocomplete="current-password" required>
+        <button type="button" id="btn-mostrar-senha" class="btn-olho" aria-label="Mostrar ou esconder a senha">
+          <span id="icone-olho"></span>
+        </button>
+      </div>
 
-      <label class="manter-login">
+      <label class="caixa-marcar">
         <input type="checkbox" id="manter-login"> Manter login
       </label>
 
-      <button type="submit" class="btn-entrar-circular" aria-label="Entrar">&rarr;</button>
+      <button type="submit" class="botao-principal">Entrar</button>
     </form>
     <p id="erro-login" class="erro"></p>
     <p class="esqueceu-senha"><a href="#" id="link-esqueceu-senha">Esqueceu a senha?</a></p>
@@ -47,73 +51,100 @@
     <!-- TELA 2: Menu principal -->
     <section id="menu-area" style="display:none;">
       <div class="painel-topo">
-        <h2>Painel de Notícias</h2>
-        <button id="btn-sair">Logout</button>
+        <h2>Painel do Grêmio</h2>
+        <div class="painel-acoes">
+          <a href="index.html" class="botao-suave">Ver site</a>
+          <button type="button" id="btn-sair" class="botao-suave">Sair</button>
+        </div>
       </div>
-  <div class="menu-opcoes">
-  <button type="button" id="btn-ir-criar" class="menu-card">
-    <span class="menu-card-icone">📝</span>
-    <span>Criar Notícia</span>
-  </button>
-  <button type="button" id="btn-ir-postadas" class="menu-card">
-    <span class="menu-card-icone">📋</span>
-    <span>Notícias Postadas</span>
-  </button>
-  <button type="button" id="btn-ir-usuario" class="menu-card">
-    <span class="menu-card-icone">👤</span>
-    <span>Criar Usuário</span>
-  </button>
-  <button type="button" id="btn-ir-perfil" class="menu-card">
-    <span class="menu-card-icone">🪪</span>
-    <span>Meu Perfil</span>
-  </button>
-  <button type="button" id="btn-ir-imagens" class="menu-card">
-    <span class="menu-card-icone">🖼️</span>
-    <span>Imagens do Agendamento</span>
-  </button>
-  <button type="button" id="btn-ir-agendamentos" class="menu-card">
-    <span class="menu-card-icone">📅</span>
-    <span>Agendamentos</span>
-  </button>
-</div>
+      <div class="menu-grupos">
+        <div class="menu-grupo">
+          <h3>Notícias</h3>
+          <button type="button" id="btn-ir-criar" class="menu-item menu-item-principal">
+            <span class="menu-icone"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+            <span class="menu-texto"><strong>Criar notícia</strong><small>Escrever e publicar no site</small></span>
+          </button>
+          <button type="button" id="btn-ir-postadas" class="menu-item">
+            <span class="menu-icone"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>
+            <span class="menu-texto"><strong>Notícias postadas</strong><small>Editar ou excluir</small></span>
+          </button>
+        </div>
+        <div class="menu-grupo">
+          <h3>Agendamentos</h3>
+          <button type="button" id="btn-ir-agendamentos" class="menu-item">
+            <span class="menu-icone"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+            <span class="menu-texto"><strong>Agendamentos</strong><small>Ver quem reservou cada dia</small></span>
+          </button>
+          <button type="button" id="btn-ir-imagens" class="menu-item">
+            <span class="menu-icone"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/></svg></span>
+            <span class="menu-texto"><strong>Imagens do agendamento</strong><small>Fotos da sinuca, do xadrez e do tênis de mesa</small></span>
+          </button>
+        </div>
+        <div class="menu-grupo">
+          <h3>Contas</h3>
+          <button type="button" id="btn-ir-perfil" class="menu-item">
+            <span class="menu-icone"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+            <span class="menu-texto"><strong>Meu perfil</strong><small>Seu nome nas notícias</small></span>
+          </button>
+          <button type="button" id="btn-ir-usuario" class="menu-item">
+            <span class="menu-icone"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M2 21a8 8 0 0 1 14-5.3M19 14v6M16 17h6"/></svg></span>
+            <span class="menu-texto"><strong>Criar usuário</strong><small>Dar acesso a outra pessoa da equipe</small></span>
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- TELA 3: Criar/Editar Notícia -->
-    <section id="criar-area" style="display:none;">
-      <button type="button" id="btn-voltar-criar" class="botao-voltar-painel">&larr; Voltar ao menu</button>
-      <h2 id="titulo-tela-criar">Criar Notícia</h2>
+    <section id="criar-area" class="tela-admin" style="display:none;">
+      <button type="button" id="btn-voltar-criar" class="link-voltar">&larr; Menu do painel</button>
+      <h2 id="titulo-tela-criar">Criar notícia</h2>
 
       <form id="form-noticia">
         <input type="hidden" id="noticia-id">
 
         <div class="bloco-form">
           <h3>Informações</h3>
-          <label for="titulo">Título:</label>
+          <label for="titulo">Título</label>
           <input type="text" id="titulo" required>
 
-          <label for="resumo">Resumo (aparece na prévia):</label>
-          <textarea id="resumo" required></textarea>
+          <label for="resumo">Resumo <small>(aparece na prévia)</small></label>
+          <textarea id="resumo" rows="3" required></textarea>
         </div>
 
         <div class="bloco-form">
           <h3>Capa</h3>
-          <input type="file" id="capa-arquivo" accept="image/*">
+          <label class="campo-arquivo">
+            <img id="capa-preview" class="preview-capa" alt="" style="display:none;">
+            <span class="campo-arquivo-botao"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/></svg> Escolher imagem de capa</span>
+            <input type="file" id="capa-arquivo" accept="image/*">
+          </label>
           <p id="capa-status" class="status-upload"></p>
-          <img id="capa-preview" class="preview-capa" style="display:none;">
         </div>
 
         <div class="bloco-form">
           <h3>Conteúdo</h3>
           <div class="editor-barra" role="toolbar" aria-label="Formatação de texto">
-            <button type="button" class="ed-btn" data-comando="undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer (Ctrl+Z)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg></button>
-            <button type="button" class="ed-btn" data-comando="redo" title="Refazer (Ctrl+Y)" aria-label="Refazer (Ctrl+Y)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg></button>
-            <span class="ed-sep"></span>
-            <select id="seletor-bloco" title="Estilo do parágrafo">
+            <!-- Sempre visíveis -->
+            <div class="ed-linha">
+              <button type="button" class="ed-btn" data-comando="undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer (Ctrl+Z)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg></button>
+              <button type="button" class="ed-btn" data-comando="redo" title="Refazer (Ctrl+Y)" aria-label="Refazer (Ctrl+Y)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg></button>
+              <span class="ed-sep"></span>
+              <button type="button" class="ed-btn" data-comando="bold" title="Negrito (Ctrl+B)" aria-label="Negrito (Ctrl+B)"><b>N</b></button>
+              <button type="button" class="ed-btn" data-comando="italic" title="Itálico (Ctrl+I)" aria-label="Itálico (Ctrl+I)"><i>I</i></button>
+              <button type="button" class="ed-btn" data-comando="underline" title="Sublinhado (Ctrl+U)" aria-label="Sublinhado (Ctrl+U)"><u>S</u></button>
+              <span class="ed-sep"></span>
+              <button type="button" class="ed-btn" id="btn-inserir-link" title="Inserir link" aria-label="Inserir link"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
+              <button type="button" class="ed-btn" id="btn-anexar" title="Anexar imagem ou vídeo do computador" aria-label="Anexar imagem ou vídeo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg><span class="ed-rotulo">Anexar</span></button>
+              <button type="button" class="ed-btn ed-mais" id="btn-mais-opcoes" aria-expanded="false" aria-controls="ed-extras">Mais</button>
+            </div>
+            <!-- No celular, aparecem ao tocar em "Mais" -->
+            <div class="ed-linha ed-extras" id="ed-extras">
+              <select id="seletor-bloco" title="Estilo do parágrafo">
               <option value="p">Texto normal</option>
               <option value="h2">Título</option>
               <option value="h3">Subtítulo</option>
             </select>
-            <select id="seletor-fonte" title="Fonte">
+              <select id="seletor-fonte" title="Fonte">
               <option value="">Fonte</option>
               <option value="Poppins" style="font-family: 'Poppins', sans-serif;">Poppins</option>
               <option value="Arial" style="font-family: 'Arial', sans-serif;">Arial</option>
@@ -133,7 +164,7 @@
               <option value="Montserrat" style="font-family: 'Montserrat', sans-serif;">Montserrat</option>
               <option value="Merriweather" style="font-family: 'Merriweather', serif;">Merriweather</option>
             </select>
-            <select id="seletor-tamanho" title="Tamanho do texto">
+              <select id="seletor-tamanho" title="Tamanho do texto">
               <option value="">Tamanho</option>
               <option value="2">Pequeno</option>
               <option value="3">Normal</option>
@@ -141,129 +172,129 @@
               <option value="5">Grande</option>
               <option value="6">Muito grande</option>
             </select>
-            <span class="ed-sep"></span>
-            <button type="button" class="ed-btn" data-comando="bold" title="Negrito (Ctrl+B)" aria-label="Negrito (Ctrl+B)"><b>N</b></button>
-            <button type="button" class="ed-btn" data-comando="italic" title="Itálico (Ctrl+I)" aria-label="Itálico (Ctrl+I)"><i>I</i></button>
-            <button type="button" class="ed-btn" data-comando="underline" title="Sublinhado (Ctrl+U)" aria-label="Sublinhado (Ctrl+U)"><u>S</u></button>
-            <button type="button" class="ed-btn" data-comando="strikeThrough" title="Tachado" aria-label="Tachado"><s>abc</s></button>
-            <span class="ed-sep"></span>
-            <label class="ed-btn ed-cor" title="Cor do texto">
+              <span class="ed-sep"></span>
+              <button type="button" class="ed-btn" data-comando="strikeThrough" title="Tachado" aria-label="Tachado"><s>abc</s></button>
+              <label class="ed-btn ed-cor" title="Cor do texto">
               <span class="ed-cor-a">A</span><span class="ed-cor-barra" id="barra-cor-texto" style="background:#1b3a6b"></span>
               <input type="color" id="cor-texto" value="#1b3a6b" aria-label="Cor do texto">
             </label>
-            <label class="ed-btn ed-cor" title="Cor de destaque (marca-texto)">
+              <label class="ed-btn ed-cor" title="Cor de destaque (marca-texto)">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span class="ed-cor-barra" id="barra-marca-texto" style="background:#ffe9a8"></span>
               <input type="color" id="cor-marca-texto" value="#ffe9a8" aria-label="Cor de destaque">
             </label>
-            <span class="ed-sep"></span>
-            <button type="button" class="ed-btn" id="btn-inserir-link" title="Inserir link" aria-label="Inserir link"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
-            <span class="ed-sep"></span>
-            <button type="button" class="ed-btn" data-comando="justifyLeft" title="Alinhar à esquerda" aria-label="Alinhar à esquerda"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg></button>
-            <button type="button" class="ed-btn" data-comando="justifyCenter" title="Centralizar" aria-label="Centralizar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="10" x2="6" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="18" y1="18" x2="6" y2="18"/></svg></button>
-            <button type="button" class="ed-btn" data-comando="justifyRight" title="Alinhar à direita" aria-label="Alinhar à direita"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="7" y2="18"/></svg></button>
-            <button type="button" class="ed-btn" data-comando="justifyFull" title="Justificar" aria-label="Justificar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="3" y2="18"/></svg></button>
-            <span class="ed-sep"></span>
-            <button type="button" class="ed-btn" data-comando="insertUnorderedList" title="Lista com marcadores" aria-label="Lista com marcadores"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
-            <button type="button" class="ed-btn" data-comando="insertOrderedList" title="Lista numerada" aria-label="Lista numerada"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="21" y1="6" y2="6"/><line x1="10" x2="21" y1="12" y2="12"/><line x1="10" x2="21" y1="18" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></button>
-            <button type="button" class="ed-btn" data-comando="outdent" title="Diminuir recuo" aria-label="Diminuir recuo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7 8 3 12 7 16"/><line x1="21" x2="11" y1="12" y2="12"/><line x1="21" x2="11" y1="6" y2="6"/><line x1="21" x2="11" y1="18" y2="18"/></svg></button>
-            <button type="button" class="ed-btn" data-comando="indent" title="Aumentar recuo" aria-label="Aumentar recuo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 8 7 12 3 16"/><line x1="21" x2="11" y1="12" y2="12"/><line x1="21" x2="11" y1="6" y2="6"/><line x1="21" x2="11" y1="18" y2="18"/></svg></button>
-            <span class="ed-sep"></span>
-            <button type="button" class="ed-btn" id="btn-anexar" title="Anexar imagem ou vídeo do computador" aria-label="Anexar imagem ou vídeo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg><span class="ed-rotulo">Anexar</span></button>
-            <button type="button" class="ed-btn" id="btn-limpar-formato" title="Limpar formatação" aria-label="Limpar formatação">T<sub>x</sub></button>
+              <button type="button" class="ed-btn" id="btn-limpar-formato" title="Limpar formatação" aria-label="Limpar formatação">T<sub>x</sub></button>
+              <span class="ed-sep"></span>
+              <button type="button" class="ed-btn" data-comando="insertUnorderedList" title="Lista com marcadores" aria-label="Lista com marcadores"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
+              <button type="button" class="ed-btn" data-comando="insertOrderedList" title="Lista numerada" aria-label="Lista numerada"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="21" y1="6" y2="6"/><line x1="10" x2="21" y1="12" y2="12"/><line x1="10" x2="21" y1="18" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></button>
+              <button type="button" class="ed-btn" data-comando="outdent" title="Diminuir recuo" aria-label="Diminuir recuo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7 8 3 12 7 16"/><line x1="21" x2="11" y1="12" y2="12"/><line x1="21" x2="11" y1="6" y2="6"/><line x1="21" x2="11" y1="18" y2="18"/></svg></button>
+              <button type="button" class="ed-btn" data-comando="indent" title="Aumentar recuo" aria-label="Aumentar recuo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 8 7 12 3 16"/><line x1="21" x2="11" y1="12" y2="12"/><line x1="21" x2="11" y1="6" y2="6"/><line x1="21" x2="11" y1="18" y2="18"/></svg></button>
+              <span class="ed-sep"></span>
+              <button type="button" class="ed-btn" data-comando="justifyLeft" title="Alinhar à esquerda" aria-label="Alinhar à esquerda"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg></button>
+              <button type="button" class="ed-btn" data-comando="justifyCenter" title="Centralizar" aria-label="Centralizar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="10" x2="6" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="18" y1="18" x2="6" y2="18"/></svg></button>
+              <button type="button" class="ed-btn" data-comando="justifyRight" title="Alinhar à direita" aria-label="Alinhar à direita"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="7" y2="18"/></svg></button>
+              <button type="button" class="ed-btn" data-comando="justifyFull" title="Justificar" aria-label="Justificar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="3" y2="18"/></svg></button>
+            </div>
           </div>
           <div id="editor-conteudo" class="editor-rico" contenteditable="true"></div>
           <input type="file" id="input-anexo" accept="image/*,video/*" multiple style="display:none;">
           <p id="anexo-status" class="status-upload"></p>
         </div>
 
-        <button type="submit" id="btn-salvar">Publicar</button>
+        <div class="barra-salvar">
+          <button type="submit" id="btn-salvar" class="botao-principal">Publicar</button>
+        </div>
       </form>
     </section>
 
     <!-- TELA 4: Notícias Postadas -->
-    <section id="postadas-area" style="display:none;">
-     <button type="button" id="btn-voltar-postadas" class="botao-voltar-painel">&larr; Voltar ao menu</button>
-      <h2>Notícias Postadas</h2>
-      <div class="noticias-grid" id="lista-postadas"></div>
+    <section id="postadas-area" class="tela-admin" style="display:none;">
+     <button type="button" id="btn-voltar-postadas" class="link-voltar">&larr; Menu do painel</button>
+      <h2>Notícias postadas</h2>
+      <div id="lista-postadas"></div>
     </section>
-<section id="usuario-area" style="display:none;">
-  <button type="button" id="btn-voltar-usuario" class="botao-voltar-painel">&larr; Voltar ao menu</button>
-  <h2>Criar Usuário</h2>
-  <form id="form-usuario">
-  <label for="novo-nome">Nome de exibição (aparece nas notícias):</label>
+<section id="usuario-area" class="tela-admin" style="display:none;">
+  <button type="button" id="btn-voltar-usuario" class="link-voltar">&larr; Menu do painel</button>
+  <h2>Criar usuário</h2>
+  <form id="form-usuario" class="bloco-form">
+  <label for="novo-nome">Nome de exibição <small>(aparece nas notícias)</small></label>
   <input type="text" id="novo-nome" required>
 
-  <label for="novo-email">E-mail do novo usuário:</label>
+  <label for="novo-email">E-mail</label>
   <input type="email" id="novo-email" required>
 
-  <label for="nova-senha">Senha (mínimo 6 caracteres):</label>
+  <label for="nova-senha">Senha <small>(mínimo 6 caracteres)</small></label>
   <input type="password" id="nova-senha" minlength="6" required>
 
-  <button type="submit">Criar conta</button>
+  <button type="submit" class="botao-principal">Criar conta</button>
 </form>
   <p id="usuario-status" class="status-upload"></p>
 </section>
-    <section id="perfil-area" style="display:none;">
-  <button type="button" id="btn-voltar-perfil" class="botao-voltar-painel">&larr; Voltar ao menu</button>
-  <h2>Meu Perfil</h2>
-  <form id="form-perfil">
-    <label for="perfil-nome">Nome de exibição (aparece nas notícias que você postar):</label>
+    <section id="perfil-area" class="tela-admin" style="display:none;">
+  <button type="button" id="btn-voltar-perfil" class="link-voltar">&larr; Menu do painel</button>
+  <h2>Meu perfil</h2>
+  <form id="form-perfil" class="bloco-form">
+    <label for="perfil-nome">Nome de exibição <small>(aparece nas notícias que você postar)</small></label>
     <input type="text" id="perfil-nome" required>
-    <button type="submit">Salvar nome</button>
+    <button type="submit" class="botao-principal">Salvar nome</button>
   </form>
   <p id="perfil-status" class="status-upload"></p>
 </section>
-    <section id="imagens-area" style="display:none;">
-  <button type="button" id="btn-voltar-imagens" class="botao-voltar-painel">&larr; Voltar ao menu</button>
-  <h2>Imagens do Agendamento</h2>
+    <section id="imagens-area" class="tela-admin" style="display:none;">
+  <button type="button" id="btn-voltar-imagens" class="link-voltar">&larr; Menu do painel</button>
+  <h2>Imagens do agendamento</h2>
 
   <div class="bloco-form">
     <h3>Mesa de Sinuca</h3>
-    <input type="file" id="imagem-sinuca-arquivo" accept="image/*">
-    <img id="imagem-sinuca-preview" class="preview-capa" style="display:none;">
+    <label class="campo-arquivo">
+            <img id="imagem-sinuca-preview" class="preview-capa" alt="" style="display:none;">
+            <span class="campo-arquivo-botao"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/></svg> Trocar imagem</span>
+            <input type="file" id="imagem-sinuca-arquivo" accept="image/*">
+          </label>
   </div>
 
   <div class="bloco-form">
     <h3>Tabuleiro de Xadrez</h3>
-    <input type="file" id="imagem-xadrez-arquivo" accept="image/*">
-    <img id="imagem-xadrez-preview" class="preview-capa" style="display:none;">
+    <label class="campo-arquivo">
+            <img id="imagem-xadrez-preview" class="preview-capa" alt="" style="display:none;">
+            <span class="campo-arquivo-botao"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/></svg> Trocar imagem</span>
+            <input type="file" id="imagem-xadrez-arquivo" accept="image/*">
+          </label>
   </div>
 
   <div class="bloco-form">
     <h3>Tênis de Mesa</h3>
-    <input type="file" id="imagem-pingpong-arquivo" accept="image/*">
-    <img id="imagem-pingpong-preview" class="preview-capa" style="display:none;">
+    <label class="campo-arquivo">
+            <img id="imagem-pingpong-preview" class="preview-capa" alt="" style="display:none;">
+            <span class="campo-arquivo-botao"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/></svg> Trocar imagem</span>
+            <input type="file" id="imagem-pingpong-arquivo" accept="image/*">
+          </label>
   </div>
 
-  <button type="button" id="btn-salvar-imagens">Salvar imagens</button>
-  <p id="imagens-status" class="status-upload"></p>
+  <div class="barra-salvar">
+    <p id="imagens-status" class="status-upload" role="status"></p>
+    <button type="button" id="btn-salvar-imagens" class="botao-principal">Salvar imagens</button>
+  </div>
 </section>
-    <section id="agendamentos-area" style="display:none;">
-      <button type="button" id="btn-voltar-agendamentos" class="botao-voltar-painel">&larr; Voltar ao menu</button>
+    <section id="agendamentos-area" class="tela-admin" style="display:none;">
+      <button type="button" id="btn-voltar-agendamentos" class="link-voltar">&larr; Menu do painel</button>
       <h2>Agendamentos</h2>
       <div class="filtros-agendamentos">
-        <select id="filtro-atividade-admin">
+        <select id="filtro-atividade-admin" aria-label="Atividade">
           <option value="">Todas as atividades</option>
           <option value="sinuca">Mesa de Sinuca</option>
           <option value="xadrez">Tabuleiro de Xadrez</option>
           <option value="pingpong">Tênis de Mesa</option>
         </select>
-        <label><input type="checkbox" id="mostrar-passados"> Mostrar também dias anteriores</label>
+        <label class="caixa-marcar"><input type="checkbox" id="mostrar-passados"> Mostrar também dias anteriores</label>
       </div>
       <div id="lista-agendamentos">Carregando...</div>
     </section>
   </main>
 
-  <footer>
+  <footer class="rodape">
+    <p><strong>Chapa dos Estudantes Federais</strong></p>
     <p>IFMG Campus Governador Valadares</p>
   </footer>
-
-  <div id="popup-overlay" class="popup-overlay" style="display:none;">
-    <div class="popup-caixa">
-      <p id="popup-mensagem"></p>
-      <button id="popup-ok">OK</button>
-    </div>
-  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
   <script type="module" src="admin.js"></script>

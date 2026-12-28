@@ -16,7 +16,7 @@ function normalizar(texto) {
 }
 
 async function carregarTodas() {
-  lista.innerHTML = "Carregando notícias...";
+  lista.innerHTML = '<p class="estado">Carregando notícias...</p>';
 
   const q = query(collection(db, "noticias"), orderBy("criadoEm", "desc"));
   const resultado = await getDocs(q);
@@ -57,7 +57,7 @@ function renderizar(noticias) {
   lista.innerHTML = "";
 
   if (noticias.length === 0) {
-    lista.innerHTML = "<p>Nenhuma notícia encontrada com esses filtros.</p>";
+    lista.innerHTML = '<p class="estado">Nenhuma notícia encontrada com esses filtros.</p>';
     return;
   }
 
@@ -67,9 +67,11 @@ function renderizar(noticias) {
     card.innerHTML = `
       <a href="noticia.html?id=${noticia.id}">
         <img src="${escaparHtml(noticia.capa)}" alt="${escaparHtml(noticia.titulo)}">
-        <span class="noticia-data">${formatarData(noticia.criadoEm)}</span>
-        <h3>${escaparHtml(noticia.titulo)}</h3>
-        <p>${escaparHtml(noticia.resumo)}</p>
+        <div class="noticia-texto">
+          <span class="noticia-data">${formatarData(noticia.criadoEm)}</span>
+          <h3>${escaparHtml(noticia.titulo)}</h3>
+          <p>${escaparHtml(noticia.resumo)}</p>
+        </div>
       </a>
     `;
     lista.appendChild(card);
@@ -95,9 +97,11 @@ btnLimpar.addEventListener("click", () => {
   aplicarFiltros();
 });
 
-document.getElementById("btn-toggle-filtros").addEventListener("click", () => {
+document.getElementById("btn-toggle-filtros").addEventListener("click", (e) => {
   const painel = document.getElementById("painel-filtros");
-  painel.style.display = painel.style.display === "none" ? "flex" : "none";
+  const abrir = painel.style.display === "none";
+  painel.style.display = abrir ? "flex" : "none";
+  e.currentTarget.setAttribute("aria-expanded", abrir);
 });
 
 carregarTodas();

@@ -8,9 +8,17 @@ async function carregarImagens() {
   if (!snap.exists()) return;
 
   const dados = snap.data();
-  if (dados.sinuca) document.getElementById("img-sinuca").src = dados.sinuca;
-  if (dados.xadrez) document.getElementById("img-xadrez").src = dados.xadrez;
-  if (dados.pingpong) document.getElementById("img-pingpong").src = dados.pingpong;
+  ["sinuca", "xadrez", "pingpong"].forEach((atividade) => {
+    if (!dados[atividade]) return;
+    // Só troca o desenho pela foto quando ela terminar de carregar
+    const foto = new Image();
+    foto.onload = () => {
+      const img = document.getElementById("img-" + atividade);
+      img.src = foto.src;
+      img.classList.remove("figura");
+    };
+    foto.src = dados[atividade];
+  });
 }
 
 carregarImagens();
