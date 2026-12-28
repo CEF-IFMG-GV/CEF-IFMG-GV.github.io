@@ -4,7 +4,8 @@
    os valores daqui: o site inteiro acompanha.
 
    IMPORTANTE: ao mudar este arquivo ou um .js, troque o número do
-   "?v=2" nas páginas .html (para ?v=3, ?v=4...). Assim o navegador
+   "?v=3" em todas as páginas .html e em todos os import dos .js
+   (para ?v=4, ?v=5...; sempre o mesmo número). Assim o navegador
    de quem já visitou o site não mistura arquivos velhos com novos.
    ========================================================== */
 :root {

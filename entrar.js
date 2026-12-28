@@ -1,10 +1,11 @@
-import { auth, db } from "./firebase-config.js";
+import { db } from "./firebase-config.js?v=3";
+import { auth } from "./firebase-login.js?v=3";
 import {
   createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile,
   setPersistence, browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
-import { doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
-import { normalizarRa, raValido, raParaEmail, ehContaAluno } from "./aluno.js";
+import { doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-lite.js";
+import { normalizarRa, raValido, raParaEmail, ehContaAluno } from "./aluno.js?v=3";
 
 // Para onde voltar depois do login (só aceita nome de página do próprio site)
 const parametros = new URLSearchParams(window.location.search);

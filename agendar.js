@@ -1,8 +1,9 @@
-import { db, auth } from "./firebase-config.js";
-import { inicioDoHorario, temAntecedencia, ANTECEDENCIA_HORAS } from "./horarios.js";
+import { db } from "./firebase-config.js?v=3";
+import { auth } from "./firebase-login.js?v=3";
+import { inicioDoHorario, temAntecedencia, ANTECEDENCIA_HORAS } from "./horarios.js?v=3";
 import {
-  collection, addDoc, getDocs, query, where, serverTimestamp, Timestamp
-} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+  collection, doc, getDocs, query, where, runTransaction, serverTimestamp, Timestamp
+} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-lite.js";
 
 function mostrarPopup(mensagem, redirecionarParaHome) {
   const overlay = document.getElementById("popup-overlay");
@@ -39,6 +40,8 @@ function calcularExpiraEm(diaTexto, horarioTexto) {
   const minuto = partes && partes[2] ? parseInt(partes[2], 10) : 0;
   return new Date(ano, mes - 1, dia, hora, minuto, 0);
 }
+
+const HORARIO_OCUPADO = "horario-ocupado";
 
 function esperar(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -95,11 +98,7 @@ form.addEventListener("submit", async (e) => {
 
     const q = query(collection(db, "agendamentos"), ...condicoes);
     const jaExiste = await getDocs(q);
-
-    if (!jaExiste.empty) {
-      mostrarPopup("Esse horário já está reservado. Escolha outro dia ou horário.", false);
-      return;
-    }
+    if (!jaExiste.empty) throw new Error(HORARIO_OCUPADO);
 
     const dadosAgendamento = {
       nome, ra, ano, curso, dia, horario, atividade,
@@ -110,7 +109,15 @@ form.addEventListener("submit", async (e) => {
     };
     if (tabuleiro) dadosAgendamento.tabuleiro = tabuleiro;
 
-    await addDoc(collection(db, "agendamentos"), dadosAgendamento);
+    // Cada vaga tem um endereço fixo no banco. Se dois alunos tentarem a mesma vaga
+    // no mesmo instante, a transação deixa só o primeiro gravar.
+    const vaga = [atividade, dia.replaceAll("/", "-"), horario, tabuleiro || "1"].join("_");
+    const referencia = doc(db, "agendamentos", vaga);
+    await runTransaction(db, async (transacao) => {
+      const ocupada = await transacao.get(referencia);
+      if (ocupada.exists()) throw new Error(HORARIO_OCUPADO);
+      transacao.set(referencia, dadosAgendamento);
+    });
 
     // Espera todos os e-mails saírem ANTES de mostrar o pop-up,
     // porque ao clicar em OK a página vai pro início e cancelaria os envios pendentes
@@ -127,6 +134,10 @@ form.addEventListener("submit", async (e) => {
       el.classList.remove("dia-selecionado");
     });
   } catch (erro) {
+    if (erro.message === HORARIO_OCUPADO) {
+      mostrarPopup("Esse horário já está reservado. Escolha outro dia ou horário.", false);
+      return;
+    }
     console.error(erro);
     mostrarPopup("Não foi possível agendar: " + (erro.code || erro.message), false);
   } finally {

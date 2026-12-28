@@ -1,8 +1,9 @@
-import { db, auth } from "./firebase-config.js";
-import { collection, query, where, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
-import { escaparHtml } from "./utils.js";
-import { ehContaAluno } from "./aluno.js";
-import { avisar, confirmar } from "./popup.js";
+import { db } from "./firebase-config.js?v=3";
+import { auth } from "./firebase-login.js?v=3";
+import { collection, query, where, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-lite.js";
+import { escaparHtml } from "./utils.js?v=3";
+import { ehContaAluno } from "./aluno.js?v=3";
+import { avisar, confirmar } from "./popup.js?v=3";
 
 const lista = document.getElementById("lista-meus-agendamentos");
 const NOMES = { sinuca: "Mesa de Sinuca", xadrez: "Tabuleiro de Xadrez", pingpong: "Tênis de Mesa" };
