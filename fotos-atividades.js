@@ -1,0 +1,16 @@
+// Coloca nas páginas as fotos das atividades escolhidas no painel ("Imagens do agendamento").
+// Vale para toda <img data-foto="sinuca">, "xadrez" ou "pingpong".
+import { db } from "./firebase-config.js";
+import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+async function carregarFotos() {
+  const snap = await getDoc(doc(db, "configuracoes", "imagens-agendamento"));
+  if (!snap.exists()) return;
+
+  const fotos = snap.data();
+  document.querySelectorAll("img[data-foto]").forEach((img) => {
+    if (fotos[img.dataset.foto]) img.src = fotos[img.dataset.foto];
+  });
+}
+
+carregarFotos();

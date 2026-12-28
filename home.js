@@ -5,7 +5,7 @@ import { escaparHtml } from "./utils.js";
 
 async function carregarDestaques() {
   const grid = document.getElementById("noticias-grid-home");
-  grid.innerHTML = "Carregando notícias...";
+  grid.innerHTML = '<p class="estado">Carregando notícias...</p>';
 
   // Busca só as 3 notícias mais recentes (limit(3))
   const q = query(collection(db, "noticias"), orderBy("criadoEm", "desc"), limit(3));
@@ -23,9 +23,11 @@ async function carregarDestaques() {
     card.innerHTML = `
       <a href="noticia.html?id=${id}">
         <img src="${escaparHtml(noticia.capa)}" alt="${escaparHtml(noticia.titulo)}">
-        <span class="noticia-data">${formatarData(noticia.criadoEm)}</span>
-        <h3>${escaparHtml(noticia.titulo)}</h3>
-        <p>${escaparHtml(noticia.resumo)}</p>
+        <div class="noticia-texto">
+          <span class="noticia-data">${formatarData(noticia.criadoEm)}</span>
+          <h3>${escaparHtml(noticia.titulo)}</h3>
+          <p>${escaparHtml(noticia.resumo)}</p>
+        </div>
       </a>
     `;
     grid.appendChild(card);

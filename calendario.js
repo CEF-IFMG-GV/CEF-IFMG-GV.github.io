@@ -1,6 +1,7 @@
 import { db, auth } from "./firebase-config.js";
 import { collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { temAntecedencia } from "./horarios.js";
+import { sincronizarEscolhas } from "./escolhas.js";
 
 const form = document.querySelector("form[data-atividade]");
 const atividade = form.dataset.atividade;
@@ -82,11 +83,20 @@ function montarCalendario(mesReferencia = new Date()) {
   const cabecalho = document.createElement("div");
   cabecalho.className = "calendario-cabecalho";
   cabecalho.innerHTML = `
-    <button type="button" id="mes-anterior">&larr;</button>
+    <button type="button" id="mes-anterior" aria-label="Mês anterior">&larr;</button>
     <span>${nomesMes[mes]} de ${ano}</span>
-    <button type="button" id="mes-seguinte">&rarr;</button>
+    <button type="button" id="mes-seguinte" aria-label="Próximo mês">&rarr;</button>
   `;
   container.appendChild(cabecalho);
+
+  // Durante o recesso, explica por que os dias estão apagados
+  const agora = new Date();
+  if (agora > ULTIMO_DIA_ABERTO && agora < REABERTURA) {
+    const aviso = document.createElement("p");
+    aviso.className = "aviso-recesso";
+    aviso.textContent = "Estamos em recesso. Os agendamentos voltam a valer a partir de " + paraTexto(REABERTURA) + ".";
+    container.appendChild(aviso);
+  }
 
   const diasSemana = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
   const linhaDias = document.createElement("div");
@@ -148,6 +158,11 @@ function montarCalendario(mesReferencia = new Date()) {
       });
     }
 
+    // Mantém o dia marcado ao trocar de mês e voltar
+    if (!celula.disabled && document.getElementById("data-selecionada").value === dataFormatada) {
+      celula.classList.add("dia-selecionado");
+    }
+
     grade.appendChild(celula);
   }
 
@@ -184,6 +199,7 @@ function atualizarHorariosDisponiveis(dataFormatada) {
   if (selectTabuleiro) {
     atualizarTabuleirosDisponiveis(dataFormatada, selectHorario.value);
   }
+  sincronizarEscolhas();
 }
 
 // Só roda no xadrez: desabilita os tabuleiros já ocupados naquele dia+horário
@@ -200,6 +216,7 @@ function atualizarTabuleirosDisponiveis(dataFormatada, horario) {
     const primeiroLivre = Array.from(selectTabuleiro.options).find((o) => !o.disabled);
     if (primeiroLivre) selectTabuleiro.value = primeiroLivre.value;
   }
+  sincronizarEscolhas();
 }
 
 if (selectTabuleiro) {

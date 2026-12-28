@@ -2,73 +2,76 @@
 <html lang="pt-br">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1b3a6b">
   <title>Agendar Sinuca — Espaço IFMG</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-     <h1><a href="index.html">Chapa dos Estudantes Federais - CEF</a></h1>
-    <nav>
-      <a href="index.html">Início</a>
-      <a href="agendamento.html">Agendamento</a>
-      <a href="blog.html">Notícias</a>
+  <header class="topo">
+    <h1><a href="index.html"><span class="marca-sigla">CEF</span> <span class="marca-nome">Chapa dos Estudantes Federais</span></a></h1>
+    <nav class="menu" aria-label="Principal">
+      <a href="index.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></a>
+      <a href="agendamento.html" aria-current="page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Agendamento</span></a>
+      <a href="blog.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h13v16H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v9a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h5"/></svg><span>Notícias</span></a>
     </nav>
   </header>
 
   <main>
-    <p><a href="agendamento.html" class="botao-suave">&larr; Escolher outra atividade</a></p>
+    <p class="linha-voltar"><a href="agendamento.html" class="link-voltar">&larr; Escolher outra atividade</a></p>
 
     <div class="item-agendamento">
-      <h3>Mesa de Sinuca</h3>
+      <h2>Mesa de Sinuca</h2>
       <form data-atividade="sinuca">
-        <label for="nome-sinuca">Nome:</label>
+        <label for="nome-sinuca">Nome</label>
         <input type="text" id="nome-sinuca" name="nome" required>
 
-        <label for="ra-sinuca">RA:</label>
+        <label for="ra-sinuca">RA</label>
         <input type="text" id="ra-sinuca" name="ra" required>
 
-        <label for="ano-sinuca">Ano:</label>
+        <label for="ano-sinuca">Ano</label>
         <select id="ano-sinuca" name="ano">
           <option value="1">1º ano</option>
           <option value="2">2º ano</option>
           <option value="3">3º ano</option>
         </select>
 
-        <label for="curso-sinuca">Curso:</label>
+        <label for="curso-sinuca">Curso</label>
         <select id="curso-sinuca" name="curso">
           <option value="TMA">TMA</option>
           <option value="TED">TED</option>
           <option value="TST">TST</option>
         </select>
 
-        <label>Escolha o dia:</label>
+        <p class="rotulo">Dia</p>
         <div id="calendario"></div>
         <input type="hidden" id="data-selecionada" required>
 
-        <label for="horario-sinuca">Horário:</label>
-        <select id="horario-sinuca" name="horario">
+        <label for="horario-sinuca">Horário</label>
+        <select id="horario-sinuca" name="horario" data-escolhas>
           <option>12:30h-13:10h</option>
           <option>13:10h-14:00h</option>
         </select>
 
-        <button type="submit">Agendar</button>
+        <button type="submit" class="botao-principal">Agendar</button>
       </form>
     </div>
   </main>
 
-  <footer>
+  <footer class="rodape">
+    <p><strong>Chapa dos Estudantes Federais</strong></p>
     <p>IFMG Campus Governador Valadares</p>
   </footer>
    <div id="popup-overlay" class="popup-overlay" style="display:none;">
     <div class="popup-caixa">
       <p id="popup-mensagem"></p>
-      <button id="popup-ok" class="botao-suave">OK</button>
+      <button id="popup-ok" class="botao-principal">OK</button>
     </div>
   </div>
   <script type="module" src="guarda-aluno.js"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script type="module" src="escolhas.js"></script>
   <script type="module" src="calendario.js"></script>
   <script type="module" src="agendar.js"></script>
 </body>

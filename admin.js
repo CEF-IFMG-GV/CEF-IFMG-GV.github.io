@@ -11,6 +11,7 @@ import {
 
 import { escaparHtml, limparConteudo, idDoYoutube, criarPlayerYoutube, ehQuebraOuBloco } from "./utils.js";
 import { ehContaAluno } from "./aluno.js";
+import { avisar as mostrarPopupAdmin, confirmar, perguntar } from "./popup.js";
 
 const CLOUDINARY_CLOUD_NAME = "bkwfwviq";
 const CLOUDINARY_UPLOAD_PRESET = "Site-IFMG";
@@ -18,17 +19,6 @@ const CLOUDINARY_UPLOAD_PRESET = "Site-IFMG";
 // Ícones de olho (SVG simples, sem emoji)
 const ICONE_OLHO_ABERTO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>';
 const ICONE_OLHO_FECHADO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.6 21.6 0 0 1 5.06-6.06M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 7 11 7a21.6 21.6 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
-
-// Pop-up centralizado, reaproveitado no admin (mensagens de aviso/sucesso)
-function mostrarPopupAdmin(mensagem) {
-  const overlay = document.getElementById("popup-overlay");
-  const texto = document.getElementById("popup-mensagem");
-  const botaoOk = document.getElementById("popup-ok");
-
-  texto.textContent = mensagem;
-  overlay.style.display = "flex";
-  botaoOk.onclick = () => overlay.style.display = "none";
-}
 
 // --- Elementos da tela ---
 const loginArea = document.getElementById("login-area");
@@ -81,11 +71,12 @@ let capaUrlAtual = "";
 function mostrarTela(tela) {
   todasAsTelas.forEach((secao) => secao.style.display = "none");
   tela.style.display = "block";
+  window.scrollTo(0, 0);
 }
 
 btnIrCriar.addEventListener("click", () => {
   limparFormulario();
-  tituloTelaCriar.textContent = "Criar Notícia";
+  tituloTelaCriar.textContent = "Criar notícia";
   btnSalvar.textContent = "Publicar";
   mostrarTela(criarArea);
 });
@@ -116,7 +107,9 @@ function limparFormulario() {
 
 // --- Login ---
 onAuthStateChanged(auth, (usuario) => {
-  if (usuario && !ehContaAluno(usuario)) {
+  const daEquipe = !!usuario && !ehContaAluno(usuario);
+  document.body.classList.toggle("no-painel", daEquipe); // no celular, esconde o menu do site público
+  if (daEquipe) {
     loginArea.style.display = "none";
     mostrarTela(menuArea);
   } else {
@@ -197,6 +190,52 @@ async function enviarVideoParaCloudinary(arquivo) {
   return dados.secure_url;
 }
 
+// O plano gratuito do Cloudinary aceita PDFs de até 10 MB
+const LIMITE_PDF_MB = 10;
+
+async function enviarPdfParaCloudinary(arquivo) {
+  if (arquivo.size > LIMITE_PDF_MB * 1024 * 1024) {
+    throw new Error("O PDF passa do limite de " + LIMITE_PDF_MB + " MB.");
+  }
+
+  const dadosForm = new FormData();
+  dadosForm.append("file", arquivo);
+  dadosForm.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+  // Para o Cloudinary, PDF entra junto com as imagens
+  const resposta = await fetch(
+    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+    { method: "POST", body: dadosForm }
+  );
+  const dados = await resposta.json();
+  if (!dados.secure_url) throw new Error((dados.error && dados.error.message) || "O envio falhou.");
+
+  // Confere se o arquivo abre: o Cloudinary pode bloquear PDFs até a opção ser liberada na conta
+  let bloqueado = false;
+  try {
+    const teste = await fetch(dados.secure_url);
+    bloqueado = teste.status === 401 || teste.status === 403;
+  } catch (erro) {
+    // sem resposta para conferir: segue em frente
+  }
+  if (bloqueado) {
+    throw new Error("O Cloudinary está bloqueando PDFs. Libere a entrega de PDF nas configurações de segurança (Security) da conta.");
+  }
+  return dados.secure_url;
+}
+
+// Cartão que aparece na notícia e abre o PDF em outra aba
+function criarCartaoPdf(url, arquivo) {
+  const caixa = document.createElement("div");
+  caixa.className = "pdf-inserido";
+  caixa.contentEditable = "false";
+  const tamanho = arquivo.size >= 1024 * 1024
+    ? (arquivo.size / 1024 / 1024).toFixed(1).replace(".", ",") + " MB"
+    : Math.max(1, Math.round(arquivo.size / 1024)) + " KB";
+  caixa.innerHTML = `<a class="anexo-pdf" href="${escaparHtml(url)}" target="_blank" rel="noopener noreferrer"><span><strong>${escaparHtml(arquivo.name.replace(/\.pdf$/i, ""))}</strong><small>Abrir arquivo (${tamanho})</small></span></a>`;
+  return caixa;
+}
+
 // --- Upload da capa ---
 capaArquivo.addEventListener("change", async () => {
   const arquivo = capaArquivo.files[0];
@@ -275,7 +314,7 @@ function inserirNoEditor(node) {
   salvarSelecao();
 }
 
-// --- Anexar imagem ou vídeo do computador ---
+// --- Anexar imagem, vídeo ou PDF ---
 const btnAnexar = document.getElementById("btn-anexar");
 const inputAnexo = document.getElementById("input-anexo");
 const anexoStatus = document.getElementById("anexo-status");
@@ -294,13 +333,26 @@ inputAnexo.addEventListener("change", async () => {
     const ehVideo = arquivo.type.startsWith("video/");
     const ehImagem = arquivo.type.startsWith("image/");
 
-    if (!ehVideo && !ehImagem) {
-      mostrarPopupAdmin("Só é possível anexar imagens e vídeos (" + arquivo.name + " foi ignorado).");
+    const ehPdf = arquivo.type === "application/pdf" || /\.pdf$/i.test(arquivo.name);
+
+    if (!ehVideo && !ehImagem && !ehPdf) {
+      mostrarPopupAdmin("Só é possível anexar imagens, vídeos e PDFs (" + arquivo.name + " foi ignorado).");
       continue;
     }
 
     anexoStatus.textContent = "Enviando " + (i + 1) + " de " + arquivos.length + "...";
     try {
+      if (ehPdf) {
+        inserirNoEditor(criarCartaoPdf(await enviarPdfParaCloudinary(arquivo), arquivo));
+        // Linha vazia depois do cartão, para continuar escrevendo
+        const novaLinha = document.createElement("div");
+        novaLinha.appendChild(document.createElement("br"));
+        inserirNoEditor(novaLinha);
+        window.getSelection().collapse(novaLinha, 0);
+        salvarSelecao();
+        continue;
+      }
+
       const url = ehVideo
         ? await enviarVideoParaCloudinary(arquivo)
         : await enviarImagemParaCloudinary(arquivo);
@@ -319,7 +371,7 @@ inputAnexo.addEventListener("change", async () => {
       }
       inserirNoEditor(elemento);
     } catch (erro) {
-      mostrarPopupAdmin("Não foi possível enviar " + arquivo.name + ".");
+      mostrarPopupAdmin("Não foi possível enviar " + arquivo.name + "." + (ehPdf ? " " + erro.message : ""));
     }
   }
 
@@ -393,8 +445,8 @@ btnInserirLink.addEventListener("mousedown", (e) => {
   salvarSelecao();
 });
 
-btnInserirLink.addEventListener("click", () => {
-  let endereco = prompt("Cole o endereço do link (ex.: https://site.com):");
+btnInserirLink.addEventListener("click", async () => {
+  let endereco = await perguntar("Cole o endereço do link", "https://site.com");
   if (!endereco) return;
   endereco = endereco.trim();
   if (!/^https?:\/\//i.test(endereco)) endereco = "https://" + endereco;
@@ -450,7 +502,7 @@ formNoticia.addEventListener("submit", async (e) => {
 
 // --- Notícias Postadas ---
 async function carregarPostadas() {
-  listaPostadas.innerHTML = "Carregando...";
+  listaPostadas.innerHTML = '<p class="estado">Carregando...</p>';
 
   const q = query(collection(db, "noticias"), orderBy("criadoEm", "desc"));
   const resultado = await getDocs(q);
@@ -462,15 +514,16 @@ async function carregarPostadas() {
     const id = docSnap.id;
 
     const card = document.createElement("article");
-    card.className = "noticia-card";
+    card.className = "postada";
     card.innerHTML = `
-      <img src="${escaparHtml(noticia.capa)}" alt="${escaparHtml(noticia.titulo)}">
-      <span class="noticia-data">${formatarData(noticia.criadoEm)}</span>
-      <h3>${escaparHtml(noticia.titulo)}</h3>
-      <p>${escaparHtml(noticia.resumo)}</p>
+      <img src="${escaparHtml(noticia.capa)}" alt="">
+      <div class="postada-texto">
+        <h3>${escaparHtml(noticia.titulo)}</h3>
+        <span class="noticia-data">${formatarData(noticia.criadoEm)}</span>
+      </div>
       <div class="card-postada-botoes">
-        <button class="btn-editar-postada">Editar</button>
-        <button class="btn-excluir-postada">Excluir</button>
+        <button type="button" class="btn-editar-postada botao-suave">Editar</button>
+        <button type="button" class="btn-excluir-postada botao-excluir">Excluir</button>
       </div>
     `;
 
@@ -483,14 +536,13 @@ async function carregarPostadas() {
       capaPreview.style.display = "block";
       capaStatus.textContent = "";
       editorConteudo.innerHTML = limparConteudo(noticia.conteudo);
-      tituloTelaCriar.textContent = "Editar Notícia";
+      tituloTelaCriar.textContent = "Editar notícia";
       btnSalvar.textContent = "Salvar alterações";
       mostrarTela(criarArea);
     });
 
     card.querySelector(".btn-excluir-postada").addEventListener("click", async () => {
-      const confirmar = confirm("Tem certeza que quer excluir essa notícia?");
-      if (confirmar) {
+      if (await confirmar("Excluir a notícia \"" + noticia.titulo.trim() + "\"? Não dá para desfazer.", "Excluir")) {
         await deleteDoc(doc(db, "noticias", id));
         carregarPostadas();
       }
@@ -627,7 +679,7 @@ function dataDoTexto(dia) {
 }
 
 async function carregarAgendamentos() {
-  listaAgendamentos.innerHTML = "Carregando...";
+  listaAgendamentos.innerHTML = '<p class="estado">Carregando...</p>';
   try {
     const resultado = await getDocs(collection(db, "agendamentos"));
     todosAgendamentos = [];
@@ -649,7 +701,7 @@ function mostrarAgendamentos() {
   });
 
   if (filtrados.length === 0) {
-    listaAgendamentos.innerHTML = "<p>Nenhum agendamento encontrado.</p>";
+    listaAgendamentos.innerHTML = '<p class="estado">Nenhum agendamento encontrado.</p>';
     return;
   }
 
@@ -679,15 +731,16 @@ function mostrarAgendamentos() {
         linha.className = "agendamento-linha";
         linha.innerHTML = `
           <div class="agendamento-info">
-            <strong>${escaparHtml(NOMES_ATIVIDADES[ag.atividade] || ag.atividade)}</strong>
-            · ${escaparHtml(ag.horario)}${ag.tabuleiro ? " · Tabuleiro " + escaparHtml(ag.tabuleiro) : ""}<br>
-            <span>${escaparHtml(ag.nome)} · RA ${escaparHtml(ag.ra)} · ${escaparHtml(ag.ano)}º ano · ${escaparHtml(ag.curso)}</span>
+            <span class="agendamento-hora">${escaparHtml(ag.horario)}</span>
+            <strong>${escaparHtml(NOMES_ATIVIDADES[ag.atividade] || ag.atividade)}${ag.tabuleiro ? ", nº " + escaparHtml(ag.tabuleiro) : ""}</strong>
+            <span>${escaparHtml(ag.nome)}</span>
+            <span class="agendamento-aluno">RA ${escaparHtml(ag.ra)}, ${escaparHtml(ag.ano)}º ano, ${escaparHtml(ag.curso)}</span>
           </div>
-          <button type="button" class="btn-excluir-agendamento">Excluir</button>
+          <button type="button" class="btn-excluir-agendamento botao-excluir">Excluir</button>
         `;
 
         linha.querySelector(".btn-excluir-agendamento").addEventListener("click", async () => {
-          if (!confirm("Excluir o agendamento de " + ag.nome + "?")) return;
+          if (!(await confirmar("Excluir o agendamento de " + ag.nome + "?", "Excluir"))) return;
           try {
             await deleteDoc(doc(db, "agendamentos", ag.id));
             todosAgendamentos = todosAgendamentos.filter((outro) => outro.id !== ag.id);
@@ -718,6 +771,12 @@ corTexto.addEventListener("input", (e) => {
 });
 corMarcaTexto.addEventListener("input", (e) => {
   document.getElementById("barra-marca-texto").style.background = e.target.value;
+});
+const btnMaisOpcoes = document.getElementById("btn-mais-opcoes");
+btnMaisOpcoes.addEventListener("click", () => {
+  const aberto = document.getElementById("ed-extras").classList.toggle("aberto");
+  btnMaisOpcoes.setAttribute("aria-expanded", aberto);
+  btnMaisOpcoes.textContent = aberto ? "Menos" : "Mais";
 });
 document.querySelectorAll(".editor-barra button").forEach((botao) => {
   botao.addEventListener("mousedown", (e) => e.preventDefault());

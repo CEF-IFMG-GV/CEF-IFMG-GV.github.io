@@ -9,7 +9,7 @@ const container = document.getElementById("noticia-conteudo");
 
 async function carregarNoticia() {
   if (!id) {
-    container.innerHTML = "<p>Notícia não encontrada.</p>";
+    container.innerHTML = '<p class="estado">Notícia não encontrada.</p>';
     return;
   }
 
@@ -17,23 +17,23 @@ async function carregarNoticia() {
   const snap = await getDoc(referencia);
 
   if (!snap.exists()) {
-    container.innerHTML = "<p>Notícia não encontrada.</p>";
+    container.innerHTML = '<p class="estado">Notícia não encontrada.</p>';
     return;
   }
 
   const noticia = snap.data();
 
-  let infoAutoria = `<p class="info-autoria">Postado em: ${formatarData(noticia.criadoEm)}${noticia.autorCriacao ? " por " + escaparHtml(noticia.autorCriacao) : ""}</p>`;
+  let infoAutoria = `<p class="info-autoria">Publicado em ${formatarData(noticia.criadoEm)}${noticia.autorCriacao ? " por " + escaparHtml(noticia.autorCriacao) : ""}</p>`;
 
   if (noticia.atualizadoEm) {
-    infoAutoria += `<p class="info-autoria">Atualizado em: ${formatarData(noticia.atualizadoEm)}${noticia.autorAtualizacao ? " por " + escaparHtml(noticia.autorAtualizacao) : ""}</p>`;
+    infoAutoria += `<p class="info-autoria">Atualizado em ${formatarData(noticia.atualizadoEm)}${noticia.autorAtualizacao ? " por " + escaparHtml(noticia.autorAtualizacao) : ""}</p>`;
   }
 
   container.innerHTML = `
     <h2>${escaparHtml(noticia.titulo)}</h2>
-    ${infoAutoria}
-    <img src="${escaparHtml(noticia.capa)}" alt="${escaparHtml(noticia.titulo)}" class="noticia-midia">
     <p class="resumo-destaque">${escaparHtml(noticia.resumo)}</p>
+    ${infoAutoria}
+    <img src="${escaparHtml(noticia.capa)}" alt="" class="noticia-midia">
     <div class="conteudo-rico">${linkificar(limparConteudo(noticia.conteudo))}</div>
   `;
 }
