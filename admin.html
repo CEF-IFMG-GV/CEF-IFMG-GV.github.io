@@ -134,7 +134,7 @@
               <button type="button" class="ed-btn" data-comando="underline" title="Sublinhado (Ctrl+U)" aria-label="Sublinhado (Ctrl+U)"><u>S</u></button>
               <span class="ed-sep"></span>
               <button type="button" class="ed-btn" id="btn-inserir-link" title="Inserir link" aria-label="Inserir link"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
-              <button type="button" class="ed-btn" id="btn-anexar" title="Anexar imagem ou vídeo do computador" aria-label="Anexar imagem ou vídeo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg><span class="ed-rotulo">Anexar</span></button>
+              <button type="button" class="ed-btn" id="btn-anexar" title="Anexar imagem, vídeo ou PDF" aria-label="Anexar imagem, vídeo ou PDF"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg><span class="ed-rotulo">Anexar</span></button>
               <button type="button" class="ed-btn ed-mais" id="btn-mais-opcoes" aria-expanded="false" aria-controls="ed-extras">Mais</button>
             </div>
             <!-- No celular, aparecem ao tocar em "Mais" -->
@@ -196,7 +196,7 @@
             </div>
           </div>
           <div id="editor-conteudo" class="editor-rico" contenteditable="true"></div>
-          <input type="file" id="input-anexo" accept="image/*,video/*" multiple style="display:none;">
+          <input type="file" id="input-anexo" accept="image/*,video/*,application/pdf,.pdf" multiple style="display:none;">
           <p id="anexo-status" class="status-upload"></p>
         </div>
 

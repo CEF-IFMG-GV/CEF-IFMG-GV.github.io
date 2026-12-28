@@ -190,6 +190,52 @@ async function enviarVideoParaCloudinary(arquivo) {
   return dados.secure_url;
 }
 
+// O plano gratuito do Cloudinary aceita PDFs de até 10 MB
+const LIMITE_PDF_MB = 10;
+
+async function enviarPdfParaCloudinary(arquivo) {
+  if (arquivo.size > LIMITE_PDF_MB * 1024 * 1024) {
+    throw new Error("O PDF passa do limite de " + LIMITE_PDF_MB + " MB.");
+  }
+
+  const dadosForm = new FormData();
+  dadosForm.append("file", arquivo);
+  dadosForm.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+  // Para o Cloudinary, PDF entra junto com as imagens
+  const resposta = await fetch(
+    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+    { method: "POST", body: dadosForm }
+  );
+  const dados = await resposta.json();
+  if (!dados.secure_url) throw new Error((dados.error && dados.error.message) || "O envio falhou.");
+
+  // Confere se o arquivo abre: o Cloudinary pode bloquear PDFs até a opção ser liberada na conta
+  let bloqueado = false;
+  try {
+    const teste = await fetch(dados.secure_url);
+    bloqueado = teste.status === 401 || teste.status === 403;
+  } catch (erro) {
+    // sem resposta para conferir: segue em frente
+  }
+  if (bloqueado) {
+    throw new Error("O Cloudinary está bloqueando PDFs. Libere a entrega de PDF nas configurações de segurança (Security) da conta.");
+  }
+  return dados.secure_url;
+}
+
+// Cartão que aparece na notícia e abre o PDF em outra aba
+function criarCartaoPdf(url, arquivo) {
+  const caixa = document.createElement("div");
+  caixa.className = "pdf-inserido";
+  caixa.contentEditable = "false";
+  const tamanho = arquivo.size >= 1024 * 1024
+    ? (arquivo.size / 1024 / 1024).toFixed(1).replace(".", ",") + " MB"
+    : Math.max(1, Math.round(arquivo.size / 1024)) + " KB";
+  caixa.innerHTML = `<a class="anexo-pdf" href="${escaparHtml(url)}" target="_blank" rel="noopener noreferrer"><span><strong>${escaparHtml(arquivo.name.replace(/\.pdf$/i, ""))}</strong><small>Abrir arquivo (${tamanho})</small></span></a>`;
+  return caixa;
+}
+
 // --- Upload da capa ---
 capaArquivo.addEventListener("change", async () => {
   const arquivo = capaArquivo.files[0];
@@ -268,7 +314,7 @@ function inserirNoEditor(node) {
   salvarSelecao();
 }
 
-// --- Anexar imagem ou vídeo do computador ---
+// --- Anexar imagem, vídeo ou PDF ---
 const btnAnexar = document.getElementById("btn-anexar");
 const inputAnexo = document.getElementById("input-anexo");
 const anexoStatus = document.getElementById("anexo-status");
@@ -287,13 +333,26 @@ inputAnexo.addEventListener("change", async () => {
     const ehVideo = arquivo.type.startsWith("video/");
     const ehImagem = arquivo.type.startsWith("image/");
 
-    if (!ehVideo && !ehImagem) {
-      mostrarPopupAdmin("Só é possível anexar imagens e vídeos (" + arquivo.name + " foi ignorado).");
+    const ehPdf = arquivo.type === "application/pdf" || /\.pdf$/i.test(arquivo.name);
+
+    if (!ehVideo && !ehImagem && !ehPdf) {
+      mostrarPopupAdmin("Só é possível anexar imagens, vídeos e PDFs (" + arquivo.name + " foi ignorado).");
       continue;
     }
 
     anexoStatus.textContent = "Enviando " + (i + 1) + " de " + arquivos.length + "...";
     try {
+      if (ehPdf) {
+        inserirNoEditor(criarCartaoPdf(await enviarPdfParaCloudinary(arquivo), arquivo));
+        // Linha vazia depois do cartão, para continuar escrevendo
+        const novaLinha = document.createElement("div");
+        novaLinha.appendChild(document.createElement("br"));
+        inserirNoEditor(novaLinha);
+        window.getSelection().collapse(novaLinha, 0);
+        salvarSelecao();
+        continue;
+      }
+
       const url = ehVideo
         ? await enviarVideoParaCloudinary(arquivo)
         : await enviarImagemParaCloudinary(arquivo);
@@ -312,7 +371,7 @@ inputAnexo.addEventListener("change", async () => {
       }
       inserirNoEditor(elemento);
     } catch (erro) {
-      mostrarPopupAdmin("Não foi possível enviar " + arquivo.name + ".");
+      mostrarPopupAdmin("Não foi possível enviar " + arquivo.name + "." + (ehPdf ? " " + erro.message : ""));
     }
   }
 

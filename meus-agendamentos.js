@@ -51,10 +51,7 @@ function renderizar(futuros) {
   futuros.forEach((ag) => {
     const card = document.createElement("div");
     card.className = "reserva";
-    // Desenho da atividade (só existe para as três conhecidas)
-    const figura = NOMES[ag.atividade] ? `<img src="imagens/${ag.atividade}.svg" alt="" width="52" height="52">` : "";
     card.innerHTML = `
-      ${figura}
       <div class="reserva-info">
         <h3>${escaparHtml(NOMES[ag.atividade] || ag.atividade)}${ag.tabuleiro ? ", nº " + escaparHtml(ag.tabuleiro) : ""}</h3>
         <p>${escaparHtml(diaPorExtenso(ag.dia))}</p>

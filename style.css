@@ -370,32 +370,36 @@ form .caixa-marcar,
 }
 
 .atalhos a {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 16px 6px 12px;
+  overflow: hidden;
   border-radius: var(--raio);
-  background-color: var(--fundo);
+  background-color: var(--papel);
   color: var(--azul);
   font-weight: 600;
   font-size: 0.875rem;
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
+  display: flex;
+  flex-direction: column;
 }
 
 .atalhos img {
-  width: 72px;
-  height: 72px;
-  transform-origin: 50% 95%;
-  transition: transform 0.25s ease;
+  display: block;
+  width: 100%;
+  height: 84px;
+  object-fit: cover;
+  background-color: var(--azul-claro);
 }
 
-.atalhos a:active img { transform: rotate(-6deg); }
+.atalhos span {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 6px;
+}
 
 @media (hover: hover) {
-  .atalhos a:hover img { transform: rotate(-6deg); }
   .atalhos a:hover { background-color: var(--dourado); }
 }
 
@@ -407,8 +411,8 @@ form .caixa-marcar,
     padding: 48px 0 56px;
   }
   .atalhos { gap: 16px; }
-  .atalhos a { padding: 28px 12px 20px; font-size: 1rem; }
-  .atalhos img { width: 100px; height: 100px; }
+  .atalhos a { font-size: 1rem; }
+  .atalhos img { height: 130px; }
 }
 
 /* ===== Notícias: cartões ===== */
@@ -614,6 +618,41 @@ body:has(#noticia-conteudo) .linha-voltar { max-width: 720px; margin-inline: aut
   border-radius: var(--raio-campo);
 }
 
+/* PDF anexado: um cartão que abre o arquivo */
+.pdf-inserido { margin: 16px 0; }
+
+.conteudo-rico .anexo-pdf,
+.editor-rico .anexo-pdf {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 1px solid #c5cedd;
+  border-radius: var(--raio-campo);
+  background-color: var(--papel);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.anexo-pdf::before {
+  content: "PDF";
+  flex: none;
+  padding: 10px 8px;
+  border-radius: 6px;
+  background-color: var(--vermelho);
+  color: white;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.anexo-pdf strong,
+.anexo-pdf small { display: block; }
+
+@media (hover: hover) {
+  .conteudo-rico .anexo-pdf:hover { background-color: #fff8e2; border-color: #e3c566; }
+}
+
 /* ===== Agendamento: escolher a atividade ===== */
 .cabecalho-pagina {
   display: flex;
@@ -644,8 +683,6 @@ body:has(#noticia-conteudo) .linha-voltar { max-width: 720px; margin-inline: aut
   background-color: var(--azul-claro);
 }
 
-/* Enquanto não há foto, aparece o desenho inteiro */
-.atividade-card img.figura { object-fit: contain; padding: 16px; }
 .atividade-card h3 { padding: 16px 18px; font-size: 1.15rem; }
 
 @media (min-width: 641px) {
@@ -688,8 +725,7 @@ body:has(.item-agendamento) .linha-voltar {
   padding: 20px;
 }
 
-.atividade-titulo { display: flex; align-items: center; gap: 14px; }
-.atividade-titulo h2 { font-size: 1.35rem; }
+.item-agendamento h2 { font-size: 1.35rem; }
 
 .item-agendamento form .botao-principal {
   width: 100%;
@@ -803,20 +839,16 @@ body:has(#lista-meus-agendamentos) .barra-aluno { max-width: none; }
 
 .reserva {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 12px 16px;
-  align-items: center;
+  gap: 12px;
   padding: 18px;
   background: var(--papel);
   border-radius: var(--raio);
 }
 
-.reserva-info { grid-column: -2 / -1; }
 .reserva-info h3 { margin-bottom: 2px; }
 .reserva-info p { color: var(--texto-suave); font-size: 0.95rem; }
 
 .btn-cancelar-agendamento {
-  grid-column: 1 / -1;
   min-height: 44px;
   border: 1px solid #dfb6b1;
   border-radius: var(--raio-campo);
