@@ -2,6 +2,10 @@
    CORES E MEDIDAS DO SITE
    Para um tema de época (Natal, festa junina...), basta trocar
    os valores daqui: o site inteiro acompanha.
+
+   IMPORTANTE: ao mudar este arquivo ou um .js, troque o número do
+   "?v=2" nas páginas .html (para ?v=3, ?v=4...). Assim o navegador
+   de quem já visitou o site não mistura arquivos velhos com novos.
    ========================================================== */
 :root {
   --azul: #1b3a6b;          /* cor principal */
@@ -490,6 +494,10 @@ form .caixa-marcar,
   .noticias-grid .noticia-card:first-child h3 { font-size: 1.5rem; }
   .noticias-grid .noticia-card:not(:first-child) a { flex-direction: row; }
   .noticias-grid .noticia-card:not(:first-child) img { width: 170px; height: auto; min-height: 100%; }
+  /* o título das menores aparece inteiro; o resumo fica com 2 linhas */
+  .noticias-grid .noticia-card:not(:first-child) h3 { -webkit-line-clamp: 5; }
+  .noticias-grid .noticia-card:not(:first-child) p { -webkit-line-clamp: 2; }
+  .noticias-grid .noticia-card:not(:first-child) .noticia-texto { align-self: center; }
 }
 
 @media (hover: hover) {
